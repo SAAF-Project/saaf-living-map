@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T15:49:21+00:00",
+  "generated_at": "2026-11-29T17:26:58+00:00",
   "islands": [
     {
       "id": "foundation",
@@ -55,21 +55,21 @@
     "unmapped": 0,
     "open_slots": 2,
     "by_maturity": {
-      "building": 12,
-      "ready": 9,
+      "building": 15,
+      "ready": 6,
       "tested": 0,
       "improving": 1
     },
     "by_island": {
       "foundation": 0,
       "planning": 4,
-      "collection": 6,
+      "collection": 5,
       "reporting": 3,
       "monitoring": 2,
-      "governance": 7,
+      "governance": 8,
       "quarry": 0
     },
-    "with_warnings": 7,
+    "with_warnings": 4,
     "confirmed": 7
   },
   "agents": [
@@ -125,34 +125,26 @@
       "confirmed": true
     },
     {
-      "name": "Compliance Audit Agent",
+      "name": "Compliance-Audit-Agent",
       "repo": "SAAF-Project/Compliance-Audit-Agent",
-      "island": "collection",
-      "maturity": "ready",
-      "category": "Compliance",
+      "island": "governance",
+      "maturity": "building",
+      "category": "Compliance audit support",
       "language": "Python",
-      "description": "Triages internal policies for a regulatory clause, assesses compliance and renders a Word report.",
+      "description": "Public launcher for an author-managed private policy compliance pipeline; this checkout reports status or refuses a missing runtime and does not include the assessment engine.",
       "tags": [
-        "Compliance audit",
-        "Evidence"
+        "policy-compliance",
+        "public-launcher",
+        "human-review"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__Compliance-Audit-Agent.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "Python CLI with progress-folder outputs",
-        "has_tests": true,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/Compliance-Audit-Agent/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
       "name": "Compliance Report Generator",
@@ -184,32 +176,25 @@
       "name": "CUEC Crosscheck",
       "repo": "SAAF-Project/CUEC_Crosscheck",
       "island": "collection",
-      "maturity": "ready",
-      "category": "Compliance",
+      "maturity": "building",
+      "category": "IT General Controls",
       "language": "Python",
-      "description": "Matches vendor ISAE 3402 / SOC 2 CUECs to the organisation's controls.",
+      "description": "Matches the CUECs in a vendor assurance report (ISAE 3402 / SOC 2) to an organization's own controls, for IT and internal auditors.",
       "tags": [
-        "CUEC",
-        "ISAE 3402",
-        "SOC 2"
+        "cuec",
+        "soc2",
+        "isae-3402",
+        "vendor-assurance",
+        "anthropic"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__CUEC_Crosscheck.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "Single-file MVP + sample inputs",
-        "has_tests": false,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/CUEC_Crosscheck/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": true
     },
     {
       "name": "Customs",
@@ -483,7 +468,7 @@
       "source": "https://raw.githubusercontent.com/SAAF-Project/RCM-Builder/main/agent.yaml",
       "warnings": [],
       "has_mandate": true,
-      "confirmed": true
+      "confirmed": false
     },
     {
       "name": "SAAF Circuit Breaker",
@@ -570,35 +555,27 @@
       "confirmed": false
     },
     {
-      "name": "Evidence Collection & Extraction",
+      "name": "SAAF AI Control Assessment",
       "repo": "SAAF-Project/Track-2-Evidence-Collection-Extraction",
       "island": "collection",
-      "maturity": "ready",
-      "category": "Evidence",
+      "maturity": "building",
+      "category": "Evidence extraction",
       "language": "Python",
-      "description": "AI control assessment: upload policy PDFs and query them for evidence.",
+      "description": "Local prototype that drafts source-linked answers to one audit question using supplied PDF text and an explicitly configured Anthropic client.",
       "tags": [
-        "Compliance",
-        "GIAS",
-        "PDF"
+        "evidence",
+        "pdf",
+        "human-review",
+        "prototype"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__Track-2-Evidence-Collection-Extraction.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "CLI + Streamlit web UI",
-        "has_tests": true,
-        "has_samples": false
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/Track-2-Evidence-Collection-Extraction/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
       "name": "Vendor Guard",
