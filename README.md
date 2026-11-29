@@ -4,7 +4,9 @@
 
 *Problem.* SAAF's agents live in GitHub repos and in a portal list with a review status. Maturity, phase and dependencies are tracked by hand and go stale.
 
-*Idea.* Each agent repo carries a small agent.yaml. A GitHub Action collects them and renders one map: islands (the SAAF portal's parts: Shared Infrastructure, Planning, Evidence Collection, Reporting, Compliance & Regulatory Assessment, AI Governance & QA, and the quarry of unassigned work), maturity (Building → Ready → Tested → Improving), dependencies and open slots. It is rebuilt on a schedule (hourly by cron, though GitHub can delay runs), so a change in an agent repo shows up at the next run.
+*Idea.* Each agent repo carries a small agent.yaml. A GitHub Action collects them and renders one map: islands (the SAAF portal's parts: Shared Infrastructure, Planning, Evidence Collection, Reporting, Compliance & Regulatory Assessment, AI Governance & QA, and the quarry of unassigned work), maturity (Building → Ready → Tested → Improving), dependencies and open slots. It is rebuilt on a schedule (cron at minutes 17, 37 and 57 of every hour), but GitHub may delay or skip scheduled runs, so a change in an agent repo can take hours to appear.
+
+Maintainers can refresh the map by hand: `gh workflow run "Build living map" -R SAAF-Project/saaf-living-map`.
 
 *Who benefits.* Participants find an agent to reuse or join. Maintainers see gaps and plan hackathon tracks. Member organisations see what SAAF has delivered and how mature it is.
 
@@ -12,14 +14,14 @@
 
 *How it works.*
 1. `agent.yaml` schema: see `agent.example.yaml`. `island` and `maturity` take the portal's part ids (`foundation`, `planning`, `collection`, `reporting`, `monitoring`, `governance`, `quarry`) and stage keys (`building`, `ready`, `tested`, `improving`), as agreed on [SAAF-Project/saaf-portal#7](https://github.com/SAAF-Project/saaf-portal/pull/7); the labels come from the portal, so they can change without touching any manifest. The portal's `draft-plan` and `final-plan` stages belong to a plan, not a repo, so a manifest never uses them. Two fields are proposed and not read yet: `plan` (the plan the repo implements) and `owners` (who answers for the agent and its mandate); they sit commented out in the example. Until the build reads them, a manifest that sets them still builds: the allowlist drops them and reports only their count in the build log.
-2. `scripts/build_map.py` reads the manifests from the repos in `repos.txt` and writes `map.json`. `map.json` is public, so the `mandate` block is checked but not copied into it; each agent gets `has_mandate: true/false` instead (true only when the block is present and passes every check). Every other field goes through an allowlist (`PUBLISHED` in the script); anything else in a manifest is dropped; only the count is reported in the build log. `confirmed` says whether the repo has its own `agent.yaml`: it defaults to true for an agent.yaml in the repo and to false for a seed, and the map marks unconfirmed agents. The map does not check who added the file. Run it locally with `pip install pyyaml && python scripts/build_map.py`. Tests: `python -m unittest discover tests`. `map.json` carries `schema_version`, currently 1, which changes only if the file's shape changes in a way readers must handle.
+2. `scripts/build_map.py` reads the manifests from the repos in `repos.txt` and writes `map.json`. `map.json` is public, so the `mandate` block is checked but not copied into it; each agent gets `has_mandate: true/false` instead (true only when the block is present and passes every check). Every other field goes through an allowlist (`PUBLISHED` in the script); anything else in a manifest is dropped; only the count is reported in the build log. `confirmed` says whether the repo has its own `agent.yaml`: it defaults to true for an agent.yaml in the repo and to false for a seed, and the map marks unconfirmed agents. The map does not check who added the file. Run it locally with `pip install -r requirements.txt && python scripts/build_map.py`. Tests: `python -m unittest discover tests`. `map.json` carries `schema_version`, currently 1, which changes only if the file's shape changes in a way readers must handle.
 3. `index.html` renders `map.json` as the island map and an overview. The page accepts deep links, `#island=<id>` and `#agent=<owner/repo>`, and the address bar follows the open agent, so any view can be shared. `.nojekyll` tells GitHub Pages to serve these files as they are, without a Jekyll build.
 
 See also: the mandate guard ([SAAF-Project/Audit-criteria PR #1](https://github.com/SAAF-Project/Audit-criteria/pull/1)) reads the same mandate block but checks different fields: output invariants and approval gates. Aligning the two sets of fields is still open.
 
 ## Prerequisites
 
-- Python 3.12 and `pyyaml==6.0.3` (the tested workflow version; install `requirements.txt`). The code uses Python 3.9+ syntax; older interpreters are not supported or tested by this batch.
+- Python 3.12 and `pyyaml==6.0.3` (the tested workflow version; install `requirements.txt`). The offline suite is also checked locally on Python 3.9; CI establishes the pinned Python 3.12 environment.
 - Node.js for deep-link and hostile-manifest rendering tests. CI explicitly installs Node 24 and verifies it is present so these tests cannot silently skip there.
 - Optional `GITHUB_TOKEN` environment variable. `scripts/build_map.py` sends it when fetching `agent.yaml` from the agent repos, which private repos need. Without it, only public repos and seed manifests are read. Use `--offline` to build from the seed manifests only. In CI the token comes from the `SAAF_READ_TOKEN` secret, or else the workflow's `GITHUB_TOKEN`. Never commit a token. Keep it in your environment or in a `.env` file, which is gitignored.
 
@@ -30,7 +32,7 @@ The README above already states these limits. They are repeated here in one plac
 - Island, maturity and dependencies are **self-reported** in each repo's `agent.yaml`. The map does not check who added the file or whether the stated maturity is true.
 - Seed manifests in `manifests/` were drafted from the portal and are shown as unconfirmed until the repo carries its own `agent.yaml`.
 - The `mandate` block is checked, but only `has_mandate` is published. A `true` value means the block passes the build's checks. It does not mean the agent behaves within its mandate.
-- The map is rebuilt hourly, but GitHub can delay scheduled runs, so the map can lag behind the repos.
+- The map has three scheduled opportunities per hour, but GitHub may delay or skip them, so the map can lag behind the repos.
 - No AI model is called. The map is built by deterministic code.
 
 Treat the map as an overview for finding and planning work, not as evidence of an agent's quality.
@@ -61,4 +63,4 @@ What the map publishes, by design: `map.json` is public. It carries only the fie
 
 Invalid `confirmed`/`open_slots` values and unknown field names are never echoed into public warnings or build logs. Allowed fields such as descriptions and review metadata still become public: an allowlist is not a content-redaction service. Owners must approve their publication. An empty inventory or negative read-error budget fails before replacing the existing map.
 
-PR tests have read-only permissions and no persisted checkout credential. Only the existing build job on main keeps write access for its map commit; manual runs on other branches cannot publish. Actions are pinned, including the existing Customs PR #31 contribution. Customs `allow-empty` means **nothing inspected**, not a successful source scan. Branch protection, token scope and source commit binding remain separate work. No repository settings or scheduled build were changed outside this PR.
+PR tests have read-only permissions and no persisted checkout credential. Only the existing build job on main keeps write access for its map commit; manual runs on other branches cannot publish. Actions are pinned, including the existing Customs PR #31 contribution. Customs `allow-empty` means **nothing inspected**, not a successful source scan. Branch protection, token scope and source commit binding remain separate work. The schedule comes from the original PR #36. No repository settings or manual map refresh were used as test evidence.
