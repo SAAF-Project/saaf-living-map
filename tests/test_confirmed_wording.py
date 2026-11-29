@@ -1,11 +1,4 @@
-"""The page must describe an unconfirmed agent by where its manifest came from.
-
-An agent can be unconfirmed for two reasons: the map is showing a seed manifest
-because the repo has no agent.yaml, or the repo's own agent.yaml sets
-confirmed: false. Only the first may be described as having no agent.yaml of its
-own. Renders map.json with the page's own app.js (tests/render_page.js, under node).
-Run: python -m unittest discover tests
-"""
+"""Confirmation text in the card and detail panel for each published source."""
 import json, re, shutil, subprocess, tempfile, unittest
 from pathlib import Path
 
@@ -51,9 +44,9 @@ class ConfirmedWording(unittest.TestCase):
         self.assertTrue(lines, f"no detail panel rendered for {repo}")
         return lines[0]
 
-    def test_seed_says_the_repo_has_no_agent_yaml(self):
-        self.assertIn(NO_FILE, self.card("SAAF-Project/seed-only"))
-        self.assertIn(NO_FILE, self.panel("SAAF-Project/seed-only"))
+    def test_seed_identifies_the_source_used(self):
+        self.assertIn("unconfirmed seed manifest", self.card("SAAF-Project/seed-only"))
+        self.assertIn("unconfirmed seed manifest", self.panel("SAAF-Project/seed-only"))
 
     def test_own_agent_yaml_is_never_described_as_missing(self):
         repo = "SAAF-Project/own-file-unconfirmed"
@@ -65,6 +58,7 @@ class ConfirmedWording(unittest.TestCase):
     def test_confirmed_is_not_presented_as_verified(self):
         repo = "SAAF-Project/own-file-confirmed"
         self.assertNotIn("unconfirmed", self.card(repo))
+        self.assertIn("marked confirmed in the map", self.panel(repo))
         self.assertIn("not independently verified", self.panel(repo))
 
     def test_counter_counts_confirmed_not_files(self):
