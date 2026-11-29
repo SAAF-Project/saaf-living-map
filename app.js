@@ -20,7 +20,7 @@ function render(){
   const s = data.summary;
   document.getElementById("stats").innerHTML = [
     [s.mapped, "agents mapped"], [s.unmapped, "repos not yet mapped"],
-    [s.confirmed ?? 0, "with their own agent.yaml"],
+    [s.confirmed ?? 0, "confirmed"],
     [s.open_slots, "open team slots"],
     [s.with_warnings, "with warnings"]
   ].map(([n,l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
@@ -56,7 +56,7 @@ function card(a){
   const meta = ghost ? esc(a.repo) :
     [a.maturity && mlabel(a.maturity), a.category, a.language, a.open_slots>0 ? `${a.open_slots} open slot${a.open_slots>1?"s":""}` : null].filter(Boolean).map(esc).join(" · ");
   const badges = (a.warnings?.length && !ghost ? `<span class="badge w" title="${esc(a.warnings.join("\n"))}">${a.warnings.length} issue${a.warnings.length>1?"s":""}</span>` : "") +
-    (!ghost && a.confirmed === false ? `<span class="badge s" title="Seed drafted from the portal; the repo has no agent.yaml of its own yet">unconfirmed</span>` : "") + (ghost ? `<span class="badge s">not mapped</span>` : "");
+    (!ghost && a.confirmed === false ? `<span class="badge s" title="${a.source_kind==="seed" ? "Seed drafted from the portal; the repo has no agent.yaml of its own yet" : "The repo's own agent.yaml sets confirmed: false"}">unconfirmed</span>` : "") + (ghost ? `<span class="badge s">not mapped</span>` : "");
   return `<button class="${cls}" data-repo="${esc(a.repo)}" style="border-left-color:${ghost?"var(--line)":mcolor(a.maturity)}">
     <div class="t">${esc(a.name)}${badges}</div><div class="meta">${meta}</div></button>`;
 }
@@ -89,7 +89,7 @@ function showDetail(a){
       <dt>Open slots</dt><dd>${esc(a.open_slots ?? 0)}</dd><dt>Tags</dt><dd>${pills(a.tags)}</dd>
       <dt>Depends on</dt><dd>${links(a.depends_on)}</dd><dt>Used by</dt><dd>${links(a.used_by)}</dd>
       <dt>Source</dt><dd>${a.source_kind==="seed" ? "seed manifest in this repo, drafted from the portal" : "agent.yaml in agent repo"}</dd>
-      <dt>Confirmed</dt><dd>${a.confirmed === false ? "no: seed manifest, the repo has no agent.yaml of its own yet" : "yes, has its own agent.yaml"}</dd></dl>
+      <dt>Confirmed</dt><dd>${a.confirmed === false ? (a.source_kind==="seed" ? "no: seed manifest, the repo has no agent.yaml of its own yet" : "no: the repo's own agent.yaml sets confirmed: false") : "yes, declared in the manifest (not independently verified)"}</dd></dl>
     <h4>Mandate</h4>
     ${a.has_mandate ? `<p>Declared; all mandate checks pass.</p>`
       : noMandate ? `<p class="empty">No mandate declared.</p>`
