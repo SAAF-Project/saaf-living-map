@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T17:47:37+00:00",
+  "generated_at": "2026-11-29T22:19:42+00:00",
   "islands": [
     {
       "id": "foundation",
@@ -55,8 +55,8 @@
     "unmapped": 0,
     "open_slots": 2,
     "by_maturity": {
-      "building": 16,
-      "ready": 5,
+      "building": 18,
+      "ready": 3,
       "tested": 0,
       "improving": 1
     },
@@ -69,7 +69,7 @@
       "governance": 8,
       "quarry": 0
     },
-    "with_warnings": 3,
+    "with_warnings": 1,
     "confirmed": 7
   },
   "agents": [
@@ -474,41 +474,32 @@
       "name": "SAAF Circuit Breaker",
       "repo": "SAAF-Project/SAAF-circuit-breaker",
       "island": "governance",
-      "maturity": "ready",
-      "category": "Governance & Guardrails",
-      "language": "TypeScript/Python",
-      "description": "Deterministic policy guards, drift detection, rollback and offline workpaper verification.",
+      "maturity": "building",
+      "category": "Deterministic agent containment demonstration",
+      "language": "TypeScript and Python",
+      "description": "Synthetic refund-policy rehearsal, deterministic vetoes and local rollback, with optional live Jev judgment in the web path and offline workpaper replay. No external refund or staffed approval is performed.",
       "tags": [
-        "Circuit breaker",
-        "Policy enforcement",
-        "TypeScript",
-        "Python",
-        "Offline verification",
-        "Rollback"
+        "guardrails",
+        "drift",
+        "rollback",
+        "refunds",
+        "synthetic-demo",
+        "workpapers"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__SAAF-circuit-breaker.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "Next.js 16 web app wrapping an offline Python CLI (forge-scan -> rehearsal -> sentinel -> verify), zero LLM calls in the CLI path",
-        "has_tests": true,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/SAAF-circuit-breaker/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
       "name": "Three-Way Match Audit",
       "repo": "SAAF-Project/three-way-match-audit",
       "island": "reporting",
-      "maturity": "ready",
+      "maturity": "building",
       "category": "Audit Reporting",
       "language": "Python",
       "description": "Compares a purchase order, goods receipt and invoice and reports per line whether they match within the auditor's tolerances.",
@@ -521,11 +512,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/three-way-match-audit/master/agent.yaml",
-      "warnings": [
-        "mandate lists no trusted inputs",
-        "ready agent without max_runtime_minutes"
-      ],
-      "has_mandate": false,
+      "warnings": [],
+      "has_mandate": true,
       "confirmed": false
     },
     {
