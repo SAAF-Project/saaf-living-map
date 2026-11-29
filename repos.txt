@@ -21,3 +21,4 @@ SAAF-Project/SAAF-circuit-breaker
 SAAF-Project/hallucination-detection-agent
 SAAF-Project/customs
 SAAF-Project/FieldworkOrchestration
+SAAF-Project/EU-AI-Act-DNB-Auditor
