@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-25T19:17:12+00:00",
+  "generated_at": "2026-11-29T15:49:21+00:00",
   "islands": [
     {
       "id": "foundation",
@@ -50,60 +50,52 @@
     }
   ],
   "summary": {
-    "agents": 21,
-    "mapped": 21,
+    "agents": 22,
+    "mapped": 22,
     "unmapped": 0,
-    "open_slots": 0,
+    "open_slots": 2,
     "by_maturity": {
-      "building": 4,
-      "ready": 16,
+      "building": 12,
+      "ready": 9,
       "tested": 0,
       "improving": 1
     },
     "by_island": {
       "foundation": 0,
-      "planning": 3,
-      "collection": 5,
+      "planning": 4,
+      "collection": 6,
       "reporting": 3,
-      "monitoring": 3,
+      "monitoring": 2,
       "governance": 7,
       "quarry": 0
     },
-    "with_warnings": 14,
-    "confirmed": 6
+    "with_warnings": 7,
+    "confirmed": 7
   },
   "agents": [
     {
-      "name": "Audit Criteria & Mandate Guard",
+      "name": "Audit Criteria and Planning Orchestrators",
       "repo": "SAAF-Project/Audit-criteria",
-      "island": "governance",
-      "maturity": "ready",
-      "category": "Risk & Controls",
+      "island": "planning",
+      "maturity": "building",
+      "category": "Audit planning and criteria drafting",
       "language": "Python",
-      "description": "Drafts and hardens AUDIT-CRITERIA.md for SAAF agent repos; includes the UC7-UC8-UC9 orchestrator and mandate guard.",
+      "description": "Draft planning packages and executable review criteria, with a scripted voice walkthrough bridge and an offline UC7-to-UC8 mandate guard.",
       "tags": [
-        "UC7",
-        "UC8",
-        "Mandate guard",
-        "Agent hand-off"
+        "audit-planning",
+        "criteria",
+        "mandate-guard",
+        "synthetic-tests",
+        "human-review"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__Audit-criteria.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "Orchestrators under tools/scripts + criteria_checks + replay harness",
-        "has_tests": false,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/Audit-criteria/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
       "name": "Work Program (UC8)",
@@ -246,6 +238,34 @@
       "confirmed": true
     },
     {
+      "name": "EU AI Act + DNB Auditor",
+      "repo": "SAAF-Project/EU-AI-Act-DNB-Auditor",
+      "island": "monitoring",
+      "maturity": "building",
+      "category": "Compliance - AI regulation",
+      "language": "Python",
+      "description": "Audits an AI system used by a Dutch financial institution against the EU AI Act and DNB SAFEST principles (plus GDPR Art. 22 and DORA) and drafts findings for auditor review.",
+      "tags": [
+        "EU-AI-Act",
+        "DNB",
+        "SAFEST",
+        "GDPR",
+        "DORA",
+        "financial-sector",
+        "AI-governance",
+        "anthropic"
+      ],
+      "depends_on": [],
+      "used_by": [],
+      "open_slots": 2,
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/EU-AI-Act-DNB-Auditor/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": true
+    },
+    {
       "name": "ExecGRC",
       "repo": "SAAF-Project/ExecGRC",
       "island": "reporting",
@@ -326,160 +346,116 @@
       "confirmed": true
     },
     {
-      "name": "GDPR AI Audit",
+      "name": "GDPR Audit Agent",
       "repo": "SAAF-Project/GDPR-AI-Audit-Agent",
-      "island": "monitoring",
-      "maturity": "ready",
-      "category": "Compliance",
+      "island": "governance",
+      "maturity": "building",
+      "category": "Privacy tooling",
       "language": "Python",
-      "description": "Audits AI systems for GDPR alignment, with PII masking, automated DPIA generation and risk scoring.",
+      "description": "Deterministic prototype that detects selected PII patterns, applies configured masking rules and writes a local hash-linked audit trail.",
       "tags": [
-        "GDPR",
-        "PII",
-        "DPIA"
+        "pii",
+        "masking",
+        "deterministic",
+        "local-demo"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__GDPR-AI-Audit-Agent.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "Python package + Streamlit UI",
-        "has_tests": true,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/GDPR-AI-Audit-Agent/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
-      "name": "Hallucination Detection",
+      "name": "Hallucination Detection Agent",
       "repo": "SAAF-Project/hallucination-detection-agent",
       "island": "governance",
-      "maturity": "ready",
-      "category": "Governance & Guardrails",
+      "maturity": "building",
+      "category": "Finding verification",
       "language": "Python",
-      "description": "Hallucination detection for AI-generated audit findings.",
+      "description": "Annotate supplied audit findings with model-proposed claim verdicts and deterministic warning levels, retaining the source finding for human review.",
       "tags": [
-        "Hallucination detection",
-        "RAG",
-        "Claim verification",
-        "BYOK"
+        "finding-verification",
+        "source-grounding",
+        "human-review"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__hallucination-detection-agent.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "Pipeline package: extractor (Haiku) -> verifier (Sonnet) -> aggregator (pure Python) -> annotator, markdown RAG corpus, CLI entrypoint",
-        "has_tests": true,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/hallucination-detection-agent/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
       "name": "Judging Found Controls",
       "repo": "SAAF-Project/judging-found-controls",
-      "island": "governance",
-      "maturity": "ready",
-      "category": "Risk & Controls",
+      "island": "collection",
+      "maturity": "building",
+      "category": "Evidence validation",
       "language": "Python",
-      "description": "Judges the controls found in a policy document to avoid hallucination.",
+      "description": "Produce per-control draft grounding verdicts from a supplied policy PDF, with deterministic response and verbatim-quote checks before human review.",
       "tags": [
-        "Policy",
-        "Controls",
-        "Hallucination check"
+        "evidence",
+        "control-validation",
+        "human-review"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__judging-found-controls.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "Single-file CLI agent (agent.py, argparse) + tests/ + samples/",
-        "has_tests": true,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/judging-found-controls/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
-      "name": "LLM OWASP Review",
+      "name": "Legacy OWASP LLM Audit Prototype",
       "repo": "SAAF-Project/llm_owasp",
       "island": "governance",
-      "maturity": "ready",
-      "category": "AI Security",
+      "maturity": "building",
+      "category": "Source review",
       "language": "Python",
-      "description": "Reviews LLM applications against the OWASP Top 10 for LLMs.",
+      "description": "Historical model-assisted source-review prototype pending consolidation; incomplete-input and approval boundaries remain unverified and successor tests do not validate this implementation.",
       "tags": [
-        "OWASP",
-        "LLM",
-        "Red-team"
+        "owasp",
+        "legacy-prototype",
+        "consolidation-pending"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__llm_owasp.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "CLI + Claude Code slash command",
-        "has_tests": false,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/llm_owasp/master/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
       "name": "OWASP Top 10 LLM Assessment",
       "repo": "SAAF-Project/OWASP-top-10-LLM-assessment",
       "island": "governance",
-      "maturity": "ready",
-      "category": "AI Assurance",
+      "maturity": "building",
+      "category": "Source review",
       "language": "Python",
-      "description": "Assesses whether other agents comply with the OWASP Top 10 risks for LLM applications.",
+      "description": "Draft model-assisted source reviews mapped to OWASP LLM Top 10, with a bounded audit-pipeline input snapshot and explicit incomplete outcomes before human review.",
       "tags": [
-        "OWASP LLM",
-        "Code review",
-        "Citations"
+        "owasp",
+        "source-review",
+        "human-review",
+        "offline-tests"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__OWASP-top-10-LLM-assessment.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "CLI reviewer + web portal; llm-owasp package",
-        "has_tests": true,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/OWASP-top-10-LLM-assessment/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
       "name": "RCM Builder (UC7)",
@@ -657,36 +633,26 @@
       }
     },
     {
-      "name": "What's The News",
+      "name": "WhatsTheNews",
       "repo": "SAAF-Project/WhatsTheNews",
-      "island": "monitoring",
-      "maturity": "ready",
-      "category": "Evidence",
+      "island": "governance",
+      "maturity": "building",
+      "category": "AI governance",
       "language": "JavaScript",
-      "description": "Finds news from trusted sources and produces a personal regulatory news summary.",
+      "description": "Maak een lokaal HTML-nieuwsoverzicht uit geselecteerde RSS/Atom-bronnen met trefwoordindeling en afzonderlijk gekozen modelcategorisatie of modelsamenvattingen.",
       "tags": [
-        "Node.js",
-        "RSS",
-        "news-aggregation",
-        "regulatory"
+        "rss",
+        "news",
+        "human-review"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__WhatsTheNews.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "Single-file Node.js HTTP app (ESM) with browser UI + node:test suite",
-        "has_tests": true,
-        "has_samples": false
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/WhatsTheNews/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     }
   ]
 }
