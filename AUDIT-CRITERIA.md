@@ -138,6 +138,10 @@ checks error privacy; `test_empty_input_and_negative_error_budget_keep_last_map`
 checks retention on invalid build input. `test_service_manifest_is_valid_but_unconfirmed`
 checks the new service manifest without inventing owner acceptance.
 
+The existing PyYAML 6.0.3 version is retained; its official PyPI release hashes
+are required by both jobs, followed by `python -m pip check`. This verifies the
+selected package bytes and dependency consistency, not freedom from defects.
+
 All these are `[code]` checks. No LLM is part of this service; upstream agent
 model quality and actual mandate enforcement remain **not assessed**. Framework
 references above are inherited context, not a newly verified legal crosswalk.
