@@ -57,7 +57,7 @@ What the map publishes, by design: `map.json` is public. It carries only the fie
 
 ## Current evidence and boundaries
 
-[AUDIT-CRITERIA.md](AUDIT-CRITERIA.md) retains the five control objectives contributed in PR #22 and maps them to actual tests. The service now declares its own [manifest](agent.yaml), explicitly `confirmed: false` until accepted. The 55 offline tests use mocked GitHub reads and synthetic inputs; they also render the actual browser JavaScript under Node. No paid model or external agent execution is involved.
+[AUDIT-CRITERIA.md](AUDIT-CRITERIA.md) retains the six control objectives contributed in PR #22 and PR #34 and maps them to actual tests. The service now declares its own [manifest](agent.yaml), explicitly `confirmed: false` until accepted. The 59 offline tests use mocked GitHub reads and synthetic inputs; they also render the actual browser JavaScript under Node. No paid model or external agent execution is involved.
 
 Invalid `confirmed`/`open_slots` values and unknown field names are never echoed into public warnings or build logs. Allowed fields such as descriptions and review metadata still become public: an allowlist is not a content-redaction service. Owners must approve their publication. An empty inventory or negative read-error budget fails before replacing the existing map.
 

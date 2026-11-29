@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-17T22:20:10+00:00",
+  "generated_at": "2026-11-25T19:17:12+00:00",
   "islands": [
     {
       "id": "foundation",
@@ -50,27 +50,27 @@
     }
   ],
   "summary": {
-    "agents": 20,
-    "mapped": 20,
+    "agents": 21,
+    "mapped": 21,
     "unmapped": 0,
     "open_slots": 0,
     "by_maturity": {
-      "building": 2,
-      "ready": 17,
+      "building": 4,
+      "ready": 16,
       "tested": 0,
       "improving": 1
     },
     "by_island": {
       "foundation": 0,
       "planning": 3,
-      "collection": 4,
+      "collection": 5,
       "reporting": 3,
       "monitoring": 3,
       "governance": 7,
       "quarry": 0
     },
-    "with_warnings": 15,
-    "confirmed": 4
+    "with_warnings": 14,
+    "confirmed": 6
   },
   "agents": [
     {
@@ -106,16 +106,18 @@
       }
     },
     {
-      "name": "Work Program",
+      "name": "Work Program (UC8)",
       "repo": "SAAF-Project/Audit-Work-Program-Agent-UC-8-",
       "island": "planning",
       "maturity": "building",
       "category": "Compliance",
       "language": "Python",
-      "description": "Create audit work program based on the delivered risk-control matrix from UC 7.",
+      "description": "Turns a UC7 risk-control matrix into a GIAS 13.5/13.6 work program (test of design, tests of effectiveness, sufficiency flags and auditor assignments) as JSON, Markdown and Excel.",
       "tags": [
         "audit",
         "work-program",
+        "gias",
+        "uc8",
         "anthropic"
       ],
       "depends_on": [
@@ -124,11 +126,11 @@
       "used_by": [],
       "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__Audit-Work-Program-Agent-UC-8-.yaml",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/Audit-Work-Program-Agent-UC-8-/main/agent.yaml",
       "warnings": [],
       "has_mandate": true,
-      "confirmed": false
+      "confirmed": true
     },
     {
       "name": "Compliance Audit Agent",
@@ -294,6 +296,31 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/Executive-Summary-Writer/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": true
+    },
+    {
+      "name": "Fieldwork Orchestration",
+      "repo": "SAAF-Project/FieldworkOrchestration",
+      "island": "collection",
+      "maturity": "building",
+      "category": "Evidence Collection",
+      "language": "Python",
+      "description": "Draft PBC and evidence workflows with local call records, a bounded quality-review loop and content-bound, signed approvals; the web UI is a prototype with no login of its own (only approving and changing roles use a signed-in user from a sign-on proxy).",
+      "tags": [
+        "orchestrator",
+        "PBC",
+        "evidence",
+        "fieldwork",
+        "human-review",
+        "offline-tests"
+      ],
+      "depends_on": [],
+      "used_by": [],
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/FieldworkOrchestration/main/agent.yaml",
       "warnings": [],
       "has_mandate": true,
       "confirmed": true
@@ -544,33 +571,27 @@
       "name": "IAM Access Review",
       "repo": "SAAF-Project/Track-2---IAM-final",
       "island": "collection",
-      "maturity": "ready",
-      "category": "AI Security",
+      "maturity": "building",
+      "category": "IT General Controls",
       "language": "Python",
-      "description": "User access review over the full population (IAM).",
+      "description": "Compares an Active Directory export with an HR active-employee list, flags orphaned, mismatched, stale and privileged accounts, and drafts findings in the SAAF finding format for an auditor to review.",
       "tags": [
         "IAM",
-        "Access Review",
+        "access-review",
+        "ITGC",
         "ISO27001",
-        "SOC2"
+        "SOC2",
+        "streamlit",
+        "claude"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__Track-2---IAM-final.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "Streamlit app + standalone CLI + FastAPI web app (bart/ sub-package)",
-        "has_tests": true,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/Track-2---IAM-final/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
       "name": "Evidence Collection & Extraction",
