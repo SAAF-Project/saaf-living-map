@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T17:26:58+00:00",
+  "generated_at": "2026-11-29T17:47:37+00:00",
   "islands": [
     {
       "id": "foundation",
@@ -55,21 +55,21 @@
     "unmapped": 0,
     "open_slots": 2,
     "by_maturity": {
-      "building": 15,
-      "ready": 6,
+      "building": 16,
+      "ready": 5,
       "tested": 0,
       "improving": 1
     },
     "by_island": {
       "foundation": 0,
       "planning": 4,
-      "collection": 5,
+      "collection": 6,
       "reporting": 3,
-      "monitoring": 2,
+      "monitoring": 1,
       "governance": 8,
       "quarry": 0
     },
-    "with_warnings": 4,
+    "with_warnings": 3,
     "confirmed": 7
   },
   "agents": [
@@ -580,34 +580,24 @@
     {
       "name": "Vendor Guard",
       "repo": "SAAF-Project/Vendor_Guard",
-      "island": "monitoring",
-      "maturity": "ready",
-      "category": "Compliance",
+      "island": "collection",
+      "maturity": "building",
+      "category": "Vendor risk assessment",
       "language": "Python",
-      "description": "Third-party risk management agent.",
+      "description": "Produce draft vendor-risk findings, deterministic scorecards and review memos from selected vendor documents using configured Claude backends.",
       "tags": [
-        "Vendor Risk",
-        "DORA",
-        "ISO 27001",
-        "EU AI Act"
+        "vendor-risk",
+        "draft-findings",
+        "human-review"
       ],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__Vendor_Guard.yaml",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "Multi-agent architecture (6 specialised agents + 4 synthesisers)",
-        "has_tests": true,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/Vendor_Guard/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
       "name": "WhatsTheNews",
