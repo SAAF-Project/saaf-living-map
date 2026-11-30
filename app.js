@@ -20,7 +20,7 @@ function render(){
   const s = data.summary;
   document.getElementById("stats").innerHTML = [
     [s.mapped, "agents mapped"], [s.unmapped, "repos not yet mapped"],
-    [s.confirmed ?? 0, "with their own agent.yaml"],
+    [s.confirmed ?? 0, "confirmed"],
     [s.open_slots, "open team slots"],
     [s.with_warnings, "with warnings"]
   ].map(([n,l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
@@ -56,7 +56,9 @@ function card(a){
   const meta = ghost ? esc(a.repo) :
     [a.maturity && mlabel(a.maturity), a.category, a.language, a.open_slots>0 ? `${a.open_slots} open slot${a.open_slots>1?"s":""}` : null].filter(Boolean).map(esc).join(" · ");
   const badges = (a.warnings?.length && !ghost ? `<span class="badge w" title="${esc(a.warnings.join("\n"))}">${a.warnings.length} issue${a.warnings.length>1?"s":""}</span>` : "") +
-    (!ghost && a.confirmed === false ? `<span class="badge s" title="Seed drafted from the portal; the repo has no agent.yaml of its own yet">unconfirmed</span>` : "") + (ghost ? `<span class="badge s">not mapped</span>` : "");
+    (!ghost && a.source_kind === "seed" ? `<span class="badge s">seed manifest</span>` : "") +
+    (!ghost && a.confirmed === false ? `<span class="badge s" title="Marked unconfirmed in the map">unconfirmed</span>` : "") +
+    (ghost ? `<span class="badge s">not mapped</span>` : "");
   return `<button class="${cls}" data-repo="${esc(a.repo)}" style="border-left-color:${ghost?"var(--line)":mcolor(a.maturity)}">
     <div class="t">${esc(a.name)}${badges}</div><div class="meta">${meta}</div></button>`;
 }
@@ -79,6 +81,10 @@ function showDetail(a){
   const pills = (xs, no) => (xs||[]).map(x => `<span class="pill${no?" no":""}">${esc(x)}</span>`).join("") || "—";
   const links = xs => (xs||[]).length ? xs.map(r => `<button class="link" data-repo="${esc(r)}">${esc(byRepo(r)?.name || r)}</button>`).join(", ") : "—";
   const noMandate = (a.warnings||[]).includes("no mandate block");
+  const source = a.source_kind === "seed" ? "seed manifest in the Living Map repository"
+    : a.source_kind === "repo" ? "agent.yaml in the agent repository" : "source not recorded in the map";
+  const confirmed = a.confirmed === true ? "yes, marked confirmed in the map (not independently verified)"
+    : a.confirmed === false ? "no, marked unconfirmed in the map" : "unknown: status not recorded in the map";
   d.innerHTML = `<button class="close" aria-label="Close">×</button>
     <h3>${esc(a.name)}</h3>
     <a href="https://github.com/${esc(a.repo)}" target="_blank" rel="noopener">${esc(a.repo)}</a>
@@ -88,8 +94,8 @@ function showDetail(a){
       <dt>Category</dt><dd>${esc(a.category||"—")}</dd><dt>Language</dt><dd>${esc(a.language||"—")}</dd>
       <dt>Open slots</dt><dd>${esc(a.open_slots ?? 0)}</dd><dt>Tags</dt><dd>${pills(a.tags)}</dd>
       <dt>Depends on</dt><dd>${links(a.depends_on)}</dd><dt>Used by</dt><dd>${links(a.used_by)}</dd>
-      <dt>Source</dt><dd>${a.source_kind==="seed" ? "seed manifest in this repo, drafted from the portal" : "agent.yaml in agent repo"}</dd>
-      <dt>Confirmed</dt><dd>${a.confirmed === false ? "no: seed manifest, the repo has no agent.yaml of its own yet" : "yes, has its own agent.yaml"}</dd></dl>
+      <dt>Source</dt><dd>${source}</dd>
+      <dt>Confirmed</dt><dd>${confirmed}</dd></dl>
     <h4>Mandate</h4>
     ${a.has_mandate ? `<p>Declared; all mandate checks pass.</p>`
       : noMandate ? `<p class="empty">No mandate declared.</p>`
