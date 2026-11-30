@@ -10,7 +10,7 @@ Maintainers can refresh the map by hand: `gh workflow run "Build living map" -R 
 
 *Who benefits.* Participants find an agent to reuse or join. Maintainers see gaps and plan hackathon tracks. Member organisations see what SAAF has delivered and how mature it is.
 
-*Add your agent.* Put an `agent.yaml` in your repo root (see `agent.example.yaml`), open a PR if you don't have push rights, and make sure your repo is listed in `repos.txt`, one `owner/name` per line. The next scheduled build picks it up. Until then the map uses a seed manifest from `manifests/`, drafted from the portal; it counts as unconfirmed until the repo has its own `agent.yaml`.
+*Add your agent.* Put an `agent.yaml` in your repo root (see `agent.example.yaml`), open a PR if you don't have push rights, and make sure your repo is listed in `repos.txt`, one `owner/name` per line. The next scheduled build picks it up. If the builder does not fetch a repository manifest and a seed exists in `manifests/`, the map displays the seed as its source.
 
 *How it works.*
 1. `agent.yaml` schema: see `agent.example.yaml`. `island` and `maturity` take the portal's part ids (`foundation`, `planning`, `collection`, `reporting`, `monitoring`, `governance`, `quarry`) and stage keys (`building`, `ready`, `tested`, `improving`), as agreed on [SAAF-Project/saaf-portal#7](https://github.com/SAAF-Project/saaf-portal/pull/7); the labels come from the portal, so they can change without touching any manifest. The portal's `draft-plan` and `final-plan` stages belong to a plan, not a repo, so a manifest never uses them. Two fields are proposed and not read yet: `plan` (the plan the repo implements) and `owners` (who answers for the agent and its mandate); they sit commented out in the example. Until the build reads them, a manifest that sets them still builds: the allowlist drops them and reports only their count in the build log.
@@ -30,7 +30,7 @@ See also: the mandate guard ([SAAF-Project/Audit-criteria PR #1](https://github.
 The README above already states these limits. They are repeated here in one place:
 
 - Island, maturity and dependencies are **self-reported** in each repo's `agent.yaml`. The map does not check who added the file or whether the stated maturity is true.
-- Seed manifests in `manifests/` were drafted from the portal and are shown as unconfirmed until the repo carries its own `agent.yaml`.
+- The card marks seed sources, and the detail panel shows the source separately from the map’s confirmation flag. Seeds default to unconfirmed. A seed used after a repository read failure carries a warning with the reason.
 - The `mandate` block is checked, but only `has_mandate` is published. A `true` value means the block passes the build's checks. It does not mean the agent behaves within its mandate.
 - The map has three scheduled opportunities per hour, but GitHub may delay or skip them, so the map can lag behind the repos.
 - No AI model is called. The map is built by deterministic code.

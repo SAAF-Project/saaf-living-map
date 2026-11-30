@@ -1,69 +1,134 @@
-"""Confirmation text in the card and detail panel for each published source."""
-import json, re, shutil, subprocess, tempfile, unittest
+"""Render source and confirmation from the normal publisher's JSON without network I/O."""
+import contextlib
+import io
+import json
 from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-NO_FILE = "no agent.yaml of its own"
+sys.path.insert(0, str(ROOT / 'scripts'))
+import build_map
 
 
-def agent(repo, kind, confirmed):
-    return {"repo": repo, "name": repo.split("/")[1], "status": "mapped", "island": "planning",
-            "maturity": "building", "source_kind": kind, "confirmed": confirmed,
-            "has_mandate": False, "warnings": [], "depends_on": [], "used_by": [], "tags": []}
-
-
-@unittest.skipUnless(shutil.which("node"), "node is not installed; tests/render_page.js needs it")
+@unittest.skipUnless(shutil.which('node'), 'node is not installed; tests/render_page.js needs it')
 class ConfirmedWording(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        data = json.loads((ROOT / "map.json").read_text("utf-8"))
-        data["agents"] = [agent("SAAF-Project/seed-only", "seed", False),
-                          agent("SAAF-Project/own-file-unconfirmed", "repo", False),
-                          agent("SAAF-Project/own-file-confirmed", "repo", True)]
-        with tempfile.TemporaryDirectory() as d:
-            out = Path(d) / "map.json"
-            out.write_text(json.dumps(data), "utf-8")
-            r = subprocess.run([shutil.which("node"), str(ROOT / "tests" / "render_page.js"), str(out)],
-                               cwd=ROOT, capture_output=True, text=True)
-        if r.returncode:
-            raise AssertionError("tests/render_page.js failed:\n" + r.stdout + r.stderr)
-        cls.html = json.loads(r.stdout)
+        cases = [
+            ('repo-confirmed', 'repo', True, None),
+            ('repo-unconfirmed', 'repo', False, None),
+            ('repo-default', 'repo', None, None),
+            ('seed-default', 'seed', None, None),
+            ('seed-confirmed', 'seed', True, None),
+            ('fallback-default', 'seed', None, 'HTTP 503'),
+            ('fallback-confirmed', 'seed', True, 'HTTP 503'),
+        ]
+        remote, seeds = {}, {}
+        for name, kind, confirmed, error in cases:
+            repo = f'Synthetic/{name}'
+            manifest = dict(name=name, repo=repo, island='planning', maturity='building',
+                            description='Synthetic local render fixture.')
+            if confirmed is not None:
+                manifest['confirmed'] = confirmed
+            text = yaml.safe_dump(manifest)
+            if kind == 'repo':
+                remote[repo] = (text, 'agent.yaml', None)
+            else:
+                remote[repo] = (None, None, error)
+                seeds[repo] = (text, f'manifests/{name}.yaml')
 
-    def card(self, repo):
-        """The card button for this repo, from the main board."""
-        cards = re.findall(r'<button class="card[^"]*" data-repo="([^"]+)"[^>]*>(.*?)</button>',
-                           "".join(self.html), re.S)
-        found = [body for r, body in cards if r == repo]
-        self.assertTrue(found, f"no card rendered for {repo}")
-        return found[0]
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / 'map.json'
+            repos = Path(directory) / 'repos.txt'
+            repos.write_text('\n'.join(remote) + '\n', encoding='utf-8')
+            argv = ['build_map.py', '--repos', str(repos), '--out', str(out)]
+            with mock.patch.object(build_map, 'fetch_remote', side_effect=remote.__getitem__), \
+                    mock.patch.object(build_map, 'fetch_seed', side_effect=seeds.__getitem__), \
+                    mock.patch.object(sys, 'argv', argv), contextlib.redirect_stdout(io.StringIO()):
+                build_map.main()
+            data = json.loads(out.read_text(encoding='utf-8'))
+            cls.entries = {a['name']: a for a in data['agents']}
+            cls.confirmed_total = data['summary']['confirmed']
+            # Older snapshots may omit these fields. This extra row exercises the UI only.
+            legacy = cls.entries['repo-default'].copy()
+            legacy.update(name='legacy', repo='Synthetic/legacy')
+            del legacy['source_kind'], legacy['confirmed']
+            data['agents'].append(legacy)
+            out.write_text(json.dumps(data), encoding='utf-8')
+            result = subprocess.run([shutil.which('node'), str(ROOT / 'tests' / 'render_page.js'), str(out)],
+                                    cwd=ROOT, capture_output=True, text=True, check=True)
+        cls.html = json.loads(result.stdout)
 
-    def panel(self, repo):
-        """The Confirmed line of this repo's detail panel."""
-        lines = [re.search(r"<dt>Confirmed</dt><dd>(.*?)</dd>", h, re.S).group(1)
-                 for h in self.html if "<dt>Confirmed</dt>" in h and f"github.com/{repo}" in h]
-        self.assertTrue(lines, f"no detail panel rendered for {repo}")
-        return lines[0]
+    def card(self, name):
+        pattern = rf'<button class="card[^"]*" data-repo="Synthetic/{name}"[^>]*>(.*?)</button>'
+        for html in self.html:
+            match = re.search(pattern, html, re.S)
+            if match:
+                return match.group(1)
+        self.fail(f'no card rendered for {name}')
 
-    def test_seed_identifies_the_source_used(self):
-        self.assertIn("unconfirmed seed manifest", self.card("SAAF-Project/seed-only"))
-        self.assertIn("unconfirmed seed manifest", self.panel("SAAF-Project/seed-only"))
+    def panel(self, name):
+        for html in self.html:
+            if f'href="https://github.com/Synthetic/{name}"' in html:
+                return html
+        self.fail(f'no detail panel rendered for {name}')
 
-    def test_own_agent_yaml_is_never_described_as_missing(self):
-        repo = "SAAF-Project/own-file-unconfirmed"
-        self.assertIn("unconfirmed", self.card(repo))
-        self.assertNotIn(NO_FILE, self.card(repo))
-        self.assertNotIn(NO_FILE, self.panel(repo))
-        self.assertIn("sets confirmed: false", self.panel(repo))
+    def field(self, name, label):
+        match = re.search(rf'<dt>{label}</dt><dd>(.*?)</dd>', self.panel(name), re.S)
+        self.assertIsNotNone(match, f'no {label} field rendered for {name}')
+        return match.group(1)
 
-    def test_confirmed_is_not_presented_as_verified(self):
-        repo = "SAAF-Project/own-file-confirmed"
-        self.assertNotIn("unconfirmed", self.card(repo))
-        self.assertIn("marked confirmed in the map", self.panel(repo))
-        self.assertIn("not independently verified", self.panel(repo))
+    def assert_confirmation(self, name, confirmed):
+        self.assertIs(self.entries[name]['confirmed'], confirmed)
+        self.assertEqual('>unconfirmed</span>' in self.card(name), not confirmed)
+        expected = ('yes, marked confirmed in the map (not independently verified)' if confirmed
+                    else 'no, marked unconfirmed in the map')
+        self.assertEqual(self.field(name, 'Confirmed'), expected)
+
+    def test_repo_source_and_confirmation_are_separate(self):
+        for name, confirmed in [('repo-confirmed', True), ('repo-unconfirmed', False), ('repo-default', True)]:
+            with self.subTest(name=name):
+                self.assertNotIn('>seed manifest</span>', self.card(name))
+                self.assertEqual(self.field(name, 'Source'), 'agent.yaml in the agent repository')
+                self.assert_confirmation(name, confirmed)
+
+    def test_seed_source_visible_with_either_confirmation(self):
+        for prefix in ('seed', 'fallback'):
+            for state, confirmed in [('default', False), ('confirmed', True)]:
+                name = f'{prefix}-{state}'
+                with self.subTest(name=name):
+                    self.assertIn('>seed manifest</span>', self.card(name))
+                    self.assertEqual(self.field(name, 'Source'), 'seed manifest in the Living Map repository')
+                    self.assert_confirmation(name, confirmed)
+
+    def test_read_failure_warning_stays_visible_alongside_both_seed_states(self):
+        warning = 'could not read agent.yaml from the repo (HTTP 503); showing the seed instead'
+        for state in ('default', 'confirmed'):
+            with self.subTest(state=state):
+                name = f'fallback-{state}'
+                self.assertIn(warning, self.card(name))
+                self.assertIn(f'<li>{warning}</li>', self.panel(name))
+                self.assertNotIn(warning, self.panel(f'seed-{state}'))
+
+    def test_legacy_snapshot_does_not_imply_a_source_or_confirmation(self):
+        self.assertEqual(self.field('legacy', 'Source'), 'source not recorded in the map')
+        self.assertEqual(self.field('legacy', 'Confirmed'), 'unknown: status not recorded in the map')
+        self.assertNotIn('>seed manifest</span>', self.card('legacy'))
+        self.assertNotIn('>unconfirmed</span>', self.card('legacy'))
 
     def test_counter_counts_confirmed_not_files(self):
-        self.assertFalse(any("with their own agent.yaml" in h for h in self.html))
+        self.assertEqual(self.confirmed_total, 4)
+        self.assertTrue(any('<b>4</b><span>confirmed</span>' in html for html in self.html))
+        self.assertFalse(any('with their own agent.yaml' in html for html in self.html))
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     unittest.main()
