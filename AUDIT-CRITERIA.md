@@ -48,6 +48,8 @@ What it claims about each agent: its island and maturity (the portal's ids), its
 - Given a mandate that fails any check, `has_mandate` is `false`.
 - Given a manifest whose `repo` field names another repository, the entry keeps the repository it was read from, with a warning.
 - Given a repository whose `agent.yaml` cannot be read (an HTTP error other than 404, or a network error), its entry shows the seed with a warning saying so; a repository with no `agent.yaml` gets no such warning.
+- Given a manifest, its published entry carries `source_sha`, the git blob id of the text the build read (also for an invalid manifest), and `read_at`, the time of the first build that read that version; a manifest cannot set either itself.
+- Given two builds that read the same manifest text, `source_sha` and `read_at` are identical and `map.json` is byte-for-byte unchanged; given changed text, both change.
 
 **CO-3**
 - The shipped `agent.example.yaml` produces no warnings.
@@ -100,7 +102,7 @@ Fixed during the 2026 hardening round: parser error text could reach the public 
 
 **Logged/traced today:** the GitHub Actions log of each run: one line per repository (`+` repo or seed, with its warning count; `-` unmapped; `x` invalid; `~` count of dropped fields; `!` a repository that could not be read, with the HTTP status or "network error"), and the summary counts. On the map, an unreadable repository carries a warning saying its seed is shown instead. When more repositories than `--max-read-errors` cannot be read, the run fails (red) and `map.json` is left unchanged. `map.json` carries `generated_at` (when the content last changed) and a `summary` block. Every content change is a commit by `living-map-bot`.
 
-**Missing:** no run manifest (input hashes per repository, which source was used and why); no alert beyond the failed run itself; Actions logs expire, so older runs cannot be reconstructed beyond the committed `map.json`.
+**Missing:** no complete run manifest (each entry carries the hash of the manifest it was built from, `source_sha`, and when that version was first read, `read_at`, but not why a source was chosen beyond `source_kind`); no alert beyond the failed run itself; Actions logs expire, so older runs cannot be reconstructed beyond the committed `map.json`.
 
 ## 7. Status / validation
 
@@ -115,6 +117,8 @@ Fixed during the 2026 hardening round: parser error text could reach the public 
 | CO-2 #3 (failing mandate → has_mandate false) | ☑ | `test_failing_mandate_gives_has_mandate_false` |
 | CO-2 #4 (manifest cannot claim another repo) | ☑ | `test_manifest_cannot_claim_another_repo`, `test_matching_repo_field_gives_no_warning` |
 | CO-2 #5 (unreadable repo shown as seed, with warning) | ☑ | `test_unreadable_repo_shows_its_seed_with_a_warning`, `test_repo_without_agent_yaml_gets_no_read_warning` |
+| CO-2 #6 (source_sha is the git blob id; read_at is set by the build) | ☑ | `test_it_is_the_id_git_gives_the_file`, `test_it_agrees_with_git_on_text_that_is_not_ascii`, `test_a_mapped_entry_carries_the_hash_of_the_text_it_was_built_from`, `test_so_does_an_invalid_one_so_a_reader_can_tell_which_version_was_refused`, `test_a_manifest_cannot_say_which_version_or_when_it_was_read` |
+| CO-2 #7 (same text, same hashes, unchanged file) | ☑ | `test_an_unchanged_manifest_gives_an_unchanged_file_so_the_workflow_makes_no_commit`, `test_a_changed_manifest_gets_a_new_hash_and_a_new_time`, `test_the_first_build_after_this_change_stamps_every_agent_once` |
 | CO-3 #1 (example is clean) | ☑ | `test_example_is_clean` |
 | CO-3 #2 (max runtime from Ready onward) | ☑ | `test_max_runtime_required_from_ready_onward` |
 | CO-3 #3 (each mandate gap warned) | ☑ | `test_each_mandate_gap_gets_its_own_warning`, `test_all_mandate_gaps_together_are_each_warned` |

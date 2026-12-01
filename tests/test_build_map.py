@@ -153,7 +153,7 @@ class Allowlist(unittest.TestCase):
         self.assertEqual(build_map.PUBLISHED, [
             "name", "repo", "island", "maturity", "category", "language", "description",
             "tags", "depends_on", "used_by", "open_slots", "status", "source_kind", "source",
-            "warnings", "has_mandate", "confirmed", "review"])
+            "source_sha", "read_at", "warnings", "has_mandate", "confirmed", "review"])
 
     def test_unknown_fields_are_dropped_and_named(self):
         m = example() | {"owner_email": "x@example.org", "internal_notes": "do not publish"}
