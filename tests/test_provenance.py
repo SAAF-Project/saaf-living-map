@@ -37,11 +37,15 @@ def clock(iso):
     return Clock
 
 
-def run_build(directory, text, now):
+def run_build(directory, text, now, remote=None):
     repos = Path(directory) / "repos.txt"
     repos.write_text("SAAF-Project/example\n")
     out = Path(directory) / "map.json"
-    with mock.patch.object(sys, "argv", ["build_map", "--offline", "--repos", str(repos), "--out", str(out)]), \
+    argv = ["build_map", "--repos", str(repos), "--out", str(out)]
+    if remote is None:
+        argv.append("--offline")
+    with mock.patch.object(sys, "argv", argv), \
+            mock.patch.object(build_map, "fetch_remote", return_value=remote), \
             mock.patch.object(build_map, "fetch_seed", return_value=(text, "synthetic.yaml")), \
             mock.patch.object(build_map, "datetime", clock(now)), \
             contextlib.redirect_stdout(io.StringIO()):
@@ -146,6 +150,25 @@ class WholeBuild(unittest.TestCase):
             changed = yaml.safe_dump(example() | {"description": "Changed on purpose."})
             entry = json.loads(run_build(d, changed, T2).read_text())["agents"][0]
             self.assertEqual((entry["source_sha"], entry["read_at"]), (build_map.blob_sha(changed), T2))
+
+    def test_recovery_after_a_different_seed_restarts_read_at(self):
+        manifest = example() | {"repo": "SAAF-Project/example"}
+        active = yaml.safe_dump(manifest)
+        seed = yaml.safe_dump(manifest | {"description": "Synthetic fallback."})
+        recovered_at = "2026-12-01T14:00:00+00:00"
+        remote = (active, "synthetic repository manifest", None)
+        with tempfile.TemporaryDirectory() as d:
+            first = json.loads(run_build(d, seed, T1, remote).read_text())["agents"][0]
+            failed = (None, None, "synthetic read failure")
+            fallback = json.loads(run_build(d, seed, T2, failed).read_text())["agents"][0]
+            recovered = json.loads(run_build(d, seed, recovered_at, remote).read_text())["agents"][0]
+        self.assertEqual((first["source_kind"], first["read_at"]), ("repo", T1))
+        self.assertEqual((fallback["source_kind"], fallback["read_at"]), ("seed", T2))
+        self.assertNotEqual(first["source_sha"], fallback["source_sha"])
+        self.assertTrue(any("synthetic read failure" in message for message in fallback["warnings"]))
+        self.assertEqual((recovered["source_kind"], recovered["read_at"]), ("repo", recovered_at))
+        self.assertEqual(first["source_sha"], recovered["source_sha"])
+        self.assertEqual(first["warnings"], recovered["warnings"])
 
     def test_the_first_build_after_this_change_stamps_every_agent_once(self):
         with tempfile.TemporaryDirectory() as d:
