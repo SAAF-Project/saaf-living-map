@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T22:19:42+00:00",
+  "generated_at": "2026-12-01T19:11:45+00:00",
   "islands": [
     {
       "id": "foundation",
@@ -88,7 +88,10 @@
         "synthetic-tests",
         "human-review"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "SAAF-Project/RCM-Builder",
+        "SAAF-Project/Audit-Work-Program-Agent-UC-8-"
+      ],
       "used_by": [],
       "status": "mapped",
       "source_kind": "repo",
@@ -115,7 +118,9 @@
       "depends_on": [
         "SAAF-Project/RCM-Builder"
       ],
-      "used_by": [],
+      "used_by": [
+        "SAAF-Project/Audit-criteria"
+      ],
       "open_slots": 0,
       "status": "mapped",
       "source_kind": "repo",
@@ -142,6 +147,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/Compliance-Audit-Agent/main/agent.yaml",
+      "source_sha": "39d39a33cf5dba6e2c1f28278b2672de399cb305",
+      "read_at": "2026-12-01T19:11:45+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -168,6 +175,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/Compliance-Report-Generator/main/agent.yaml",
+      "source_sha": "327f40f252001e9d41b26a85f54de20aa2d1ec59",
+      "read_at": "2026-12-01T19:11:45+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": true
@@ -218,6 +227,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/customs/main/agent.yaml",
+      "source_sha": "66c7996176c9b6638f58a68a95ab053a61140fff",
+      "read_at": "2026-12-01T19:11:45+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": true
@@ -246,6 +257,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/EU-AI-Act-DNB-Auditor/main/agent.yaml",
+      "source_sha": "1d2ee34209f3fbfe050f70fb7bbb1ac662587d20",
+      "read_at": "2026-12-01T19:11:45+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": true
@@ -270,6 +283,8 @@
       "status": "mapped",
       "source_kind": "seed",
       "source": "manifests/SAAF-Project__ExecGRC.yaml",
+      "source_sha": "10a498552e7261dce0beebc554aaa358282facbd",
+      "read_at": "2026-12-01T19:11:45+00:00",
       "warnings": [
         "no mandate block"
       ],
@@ -301,6 +316,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/Executive-Summary-Writer/main/agent.yaml",
+      "source_sha": "9776d242d85e68d1f684e4f3d581479f6768130b",
+      "read_at": "2026-12-01T19:11:45+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": true
@@ -438,6 +455,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/OWASP-top-10-LLM-assessment/main/agent.yaml",
+      "source_sha": "96500ef41d1e556372ee89051e67f83c4e60b759",
+      "read_at": "2026-12-01T19:11:45+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -460,7 +479,8 @@
       ],
       "depends_on": [],
       "used_by": [
-        "SAAF-Project/Audit-Work-Program-Agent-UC-8-"
+        "SAAF-Project/Audit-Work-Program-Agent-UC-8-",
+        "SAAF-Project/Audit-criteria"
       ],
       "open_slots": 0,
       "status": "mapped",
@@ -491,6 +511,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/SAAF-circuit-breaker/main/agent.yaml",
+      "source_sha": "e38e57e00d4e6d59f52675835d9bacaf31be631d",
+      "read_at": "2026-12-01T19:11:45+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -512,6 +534,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/three-way-match-audit/master/agent.yaml",
+      "source_sha": "236c5dc4c0a80f805b02f7b9fa27c9668f59e102",
+      "read_at": "2026-12-01T19:11:45+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
