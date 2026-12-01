@@ -8,7 +8,7 @@ Repos with neither still appear on the map as "unmapped".
 
 Usage:  python scripts/build_map.py [--repos repos.txt] [--out map.json] [--offline]
 """
-import argparse, json, os, re, sys, urllib.request, urllib.error
+import argparse, hashlib, json, os, re, sys, urllib.request, urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -39,7 +39,7 @@ REQUIRED = ["name", "repo", "island", "maturity", "description"]
 # dropped (only their count is logged) rather than passed through.
 PUBLISHED = ["name", "repo", "island", "maturity", "category", "language", "description",
              "tags", "depends_on", "used_by", "open_slots", "status", "source_kind", "source",
-             "warnings", "has_mandate", "confirmed", "review"]
+             "source_sha", "read_at", "warnings", "has_mandate", "confirmed", "review"]
 # Published fields that must be text, and lists whose items must be text. Anything
 # else is coerced or dropped with a warning, so one manifest cannot crash the build.
 TEXT_FIELDS = ["name", "island", "maturity", "category", "language", "description"]
@@ -76,9 +76,29 @@ def fetch_remote(repo):
     return None, None, error
 
 
+def public_manifest_matches(source, text):
+    """Check that the exact manifest can also be fetched without credentials."""
+    try:
+        request = urllib.request.Request(source)
+        with urllib.request.urlopen(request, timeout=15) as response:
+            return response.read().decode("utf-8") == text
+    except (OSError, ValueError):
+        return False
+
+
 def fetch_seed(repo):
     p = ROOT / "manifests" / (repo.replace("/", "__") + ".yaml")
-    return (p.read_text("utf-8"), str(p.relative_to(ROOT))) if p.exists() else (None, None)
+    # bytes, decoded as they are: no newline translation, so source_sha matches the file in git
+    return (p.read_bytes().decode("utf-8"), str(p.relative_to(ROOT))) if p.exists() else (None, None)
+
+
+def blob_sha(text):
+    """The id git gives a file with this content (`git hash-object`): the SHA-1 of "blob <size>",
+    a NUL byte and the bytes. It is worked out from the text the build read, so it can be compared
+    with the id of the same file in the repository without another request. It says which version
+    of the manifest the map used; it reveals nothing of the content."""
+    data = text.encode("utf-8")
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
 def as_list(v):
@@ -210,6 +230,7 @@ def open_slots(m):
 
 def entry(repo, text, src, kind):
     """Build the map entry for one manifest text (not yet filtered: see publish)."""
+    sha = blob_sha(text)
     try:
         m = yaml.safe_load(text) or {}
     except yaml.YAMLError as e:
@@ -218,21 +239,23 @@ def entry(repo, text, src, kind):
         mark = getattr(e, "problem_mark", None)
         where = f" (line {mark.line + 1})" if mark is not None else ""
         return {"repo": repo, "name": repo.split("/")[-1], "status": "invalid",
-                "source": src, "has_mandate": False, "confirmed": False,
+                "source": src, "source_sha": sha, "has_mandate": False, "confirmed": False,
                 "warnings": [f"manifest is not valid YAML{where}"]}
     if not isinstance(m, dict):
         return {"repo": repo, "name": repo.split("/")[-1], "status": "invalid",
-                "source": src, "has_mandate": False, "confirmed": False,
+                "source": src, "source_sha": sha, "has_mandate": False, "confirmed": False,
                 "warnings": ["manifest is not a mapping"]}
     # The repo is the one we fetched from (repos.txt), never what the manifest claims,
     # so one manifest cannot pose as another agent.
     claimed = m.get("repo")
     m["repo"] = repo
     m.pop("used_by", None)      # computed from depends_on, never taken from a manifest
+    m.pop("read_at", None)      # set by the build (stamp_reads), never taken from a manifest
     typed = coerce_types(m)
     m["status"] = "mapped"
     m["source_kind"] = kind
     m["source"] = src
+    m["source_sha"] = sha
     m["warnings"] = typed + check(m)
     if claimed and claimed != repo:
         m["warnings"].append("manifest names a different repo; the repo it was read from is used")
@@ -259,6 +282,29 @@ def render(out):
     # default=str: a date or other YAML type in a free-form field (e.g. review)
     # becomes text instead of stopping the build.
     return json.dumps(out, indent=2, ensure_ascii=False, default=str) + "\n"
+
+
+def load_previous(path):
+    """The map written by the last build, or None when there is none or it cannot be read."""
+    try:
+        old = json.loads(Path(path).read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
+    return old if isinstance(old, dict) else None
+
+
+def stamp_reads(agents, old_map, now):
+    """Set read_at on every entry that has a source_sha: the time of the first build that read this
+    version of the manifest. A version the last map already had keeps its time. So an unchanged
+    manifest gives an unchanged map (see keep_generated_at), and the workflow makes no commit."""
+    old_agents = old_map.get("agents") if isinstance(old_map, dict) else None
+    seen = {}
+    for a in old_agents if isinstance(old_agents, list) else []:
+        if isinstance(a, dict) and isinstance(a.get("source_sha"), str) and isinstance(a.get("read_at"), str):
+            seen[(a.get("repo"), a["source_sha"])] = a["read_at"]
+    for m in agents.values():
+        if m.get("source_sha"):
+            m["read_at"] = seen.get((m["repo"], m["source_sha"]), now)
 
 
 def keep_generated_at(out, path):
@@ -314,9 +360,12 @@ def main():
         except Exception as e:  # a last line of defence: one manifest never stops the map
             print(f"  ! {repo}: {type(e).__name__} while processing the manifest", file=sys.stderr)
             m = {"repo": repo, "name": repo.split("/")[-1], "status": "invalid",
-                 "source": src, "has_mandate": False, "confirmed": False,
+                 "source": src, "source_sha": blob_sha(text), "has_mandate": False, "confirmed": False,
                  "warnings": ["manifest could not be processed"]}
         m["warnings"] = unread + m["warnings"]
+        if kind == "repo" and os.environ.get("GITHUB_TOKEN") and not public_manifest_matches(src, text):
+            m.pop("source_sha", None)
+            m.pop("read_at", None)
         if m["status"] == "invalid":
             agents[repo] = m
             print(f"  x {repo}: invalid manifest")
@@ -349,12 +398,16 @@ def main():
         for d in m.get("depends_on", []):
             agents[d]["used_by"].append(m["repo"])
 
+    # When each version of a manifest was first read; unchanged versions keep their time.
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    stamp_reads(agents, load_previous(a.out), now)
+
     # Every entry, whatever its status, goes through the same allowlist.
     agents = {r: publish(m)[0] for r, m in agents.items()}
     mapped = [m for m in agents.values() if m["status"] == "mapped"]
     out = {
         "schema_version": 1,
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": now,
         "islands": [{"id": k, "label": v} for k, v in ISLANDS.items()],
         "maturity_levels": [{"key": k, "label": v} for k, v in MATURITY.items()],
         "summary": {
