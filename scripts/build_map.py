@@ -76,6 +76,16 @@ def fetch_remote(repo):
     return None, None, error
 
 
+def public_manifest_matches(source, text):
+    """Check that the exact manifest can also be fetched without credentials."""
+    try:
+        request = urllib.request.Request(source)
+        with urllib.request.urlopen(request, timeout=15) as response:
+            return response.read().decode("utf-8") == text
+    except (OSError, ValueError):
+        return False
+
+
 def fetch_seed(repo):
     p = ROOT / "manifests" / (repo.replace("/", "__") + ".yaml")
     # bytes, decoded as they are: no newline translation, so source_sha matches the file in git
@@ -353,6 +363,9 @@ def main():
                  "source": src, "source_sha": blob_sha(text), "has_mandate": False, "confirmed": False,
                  "warnings": ["manifest could not be processed"]}
         m["warnings"] = unread + m["warnings"]
+        if kind == "repo" and os.environ.get("GITHUB_TOKEN") and not public_manifest_matches(src, text):
+            m.pop("source_sha", None)
+            m.pop("read_at", None)
         if m["status"] == "invalid":
             agents[repo] = m
             print(f"  x {repo}: invalid manifest")

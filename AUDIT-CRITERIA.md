@@ -48,8 +48,8 @@ What it claims about each agent: its island and maturity (the portal's ids), its
 - Given a mandate that fails any check, `has_mandate` is `false`.
 - Given a manifest whose `repo` field names another repository, the entry keeps the repository it was read from, with a warning.
 - Given a repository whose `agent.yaml` cannot be read (an HTTP error other than 404, or a network error), its entry shows the seed with a warning saying so; a repository with no `agent.yaml` gets no such warning.
-- Given a manifest, its published entry carries `source_sha`, the git blob id of the text the build read (also for an invalid manifest), and `read_at`, the start of the current uninterrupted appearance of that source hash in the map for this repository. A manifest cannot set either field.
-- Consecutive builds keep the same `read_at` for the same source hash. When the displayed version changes and later returns, its hash is the same as before and its time is set by the recovery build. When the rendered contents stay the same, `map.json` is byte-for-byte unchanged.
+- Given a public manifest or a checked-in seed, its published entry carries `source_sha`, the git blob id of the text the build read (also for an invalid manifest), and `read_at`, the start of the current uninterrupted appearance of that source hash in the map for this repository. A manifest cannot set either field.
+- When a token is in use, repository manifests whose exact contents cannot also be read without credentials omit both provenance fields, including invalid manifests. Consecutive builds keep the same `read_at` for the same source hash. When the displayed version changes and later returns, its hash is the same as before and its time is set by the recovery build. When the rendered contents stay the same, `map.json` is byte-for-byte unchanged.
 
 **CO-3**
 - The shipped `agent.example.yaml` produces no warnings.
@@ -118,7 +118,7 @@ Fixed during the 2026 hardening round: parser error text could reach the public 
 | CO-2 #4 (manifest cannot claim another repo) | ☑ | `test_manifest_cannot_claim_another_repo`, `test_matching_repo_field_gives_no_warning` |
 | CO-2 #5 (unreadable repo shown as seed, with warning) | ☑ | `test_unreadable_repo_shows_its_seed_with_a_warning`, `test_repo_without_agent_yaml_gets_no_read_warning` |
 | CO-2 #6 (source_sha is the git blob id; read_at is set by the build) | ☑ | `test_it_is_the_id_git_gives_the_file`, `test_it_agrees_with_git_on_text_that_is_not_ascii`, `test_a_mapped_entry_carries_the_hash_of_the_text_it_was_built_from`, `test_so_does_an_invalid_one_so_a_reader_can_tell_which_version_was_refused`, `test_a_manifest_cannot_say_which_version_or_when_it_was_read` |
-| CO-2 #7 (same text, same hashes, unchanged file) | ☑ | `test_an_unchanged_manifest_gives_an_unchanged_file_so_the_workflow_makes_no_commit`, `test_a_changed_manifest_gets_a_new_hash_and_a_new_time`, `test_the_first_build_after_this_change_stamps_every_agent_once`, `test_recovery_after_a_different_seed_restarts_read_at` |
+| CO-2 #7 (same text, same hashes, unchanged file) | ☑ | `test_an_unchanged_manifest_gives_an_unchanged_file_so_the_workflow_makes_no_commit`, `test_a_changed_manifest_gets_a_new_hash_and_a_new_time`, `test_the_first_build_after_this_change_stamps_every_agent_once`, `test_recovery_after_a_different_seed_restarts_read_at`, `test_private_repository_reads_omit_provenance`, `test_public_manifest_check_sends_no_credentials` |
 | CO-3 #1 (example is clean) | ☑ | `test_example_is_clean` |
 | CO-3 #2 (max runtime from Ready onward) | ☑ | `test_max_runtime_required_from_ready_onward` |
 | CO-3 #3 (each mandate gap warned) | ☑ | `test_each_mandate_gap_gets_its_own_warning`, `test_all_mandate_gaps_together_are_each_warned` |

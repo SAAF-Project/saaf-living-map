@@ -4,6 +4,7 @@ Synthetic data only; no GitHub calls."""
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -150,6 +151,36 @@ class WholeBuild(unittest.TestCase):
             changed = yaml.safe_dump(example() | {"description": "Changed on purpose."})
             entry = json.loads(run_build(d, changed, T2).read_text())["agents"][0]
             self.assertEqual((entry["source_sha"], entry["read_at"]), (build_map.blob_sha(changed), T2))
+
+    def test_public_manifest_check_sends_no_credentials(self):
+        source = "https://raw.githubusercontent.com/SAAF-Project/example/main/agent.yaml"
+        text = "synthetic manifest"
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "fixture"}), \
+                mock.patch.object(build_map.urllib.request, "urlopen", return_value=io.BytesIO(text.encode())) as urlopen:
+            self.assertTrue(build_map.public_manifest_matches(source, text))
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, source)
+        self.assertFalse(request.has_header("Authorization"))
+        with mock.patch.object(build_map.urllib.request, "urlopen", return_value=io.BytesIO(b"different manifest")):
+            self.assertFalse(build_map.public_manifest_matches(source, text))
+        with mock.patch.object(build_map.urllib.request, "urlopen", side_effect=OSError("synthetic read failure")):
+            self.assertFalse(build_map.public_manifest_matches(source, text))
+
+    def test_private_repository_reads_omit_provenance(self):
+        valid = yaml.safe_dump(example() | {"repo": "SAAF-Project/example"})
+        seed = yaml.safe_dump(example() | {"description": "Public seed."})
+        for manifest in (valid, "[broken"):
+            with self.subTest(manifest=manifest), tempfile.TemporaryDirectory() as d, \
+                    mock.patch.dict(os.environ, {"GITHUB_TOKEN": "fixture"}), \
+                    mock.patch.object(build_map, "public_manifest_matches", return_value=False):
+                remote = (manifest, "synthetic credentialed source", None)
+                private = json.loads(run_build(d, seed, T1, remote).read_text())["agents"][0]
+                self.assertEqual(private["source"], remote[1])
+                self.assertNotIn("source_sha", private)
+                self.assertNotIn("read_at", private)
+                public_seed = json.loads(run_build(d, seed, T2).read_text())["agents"][0]
+                self.assertEqual(public_seed["source_sha"], build_map.blob_sha(seed))
+                self.assertEqual(public_seed["read_at"], T2)
 
     def test_recovery_after_a_different_seed_restarts_read_at(self):
         manifest = example() | {"repo": "SAAF-Project/example"}
