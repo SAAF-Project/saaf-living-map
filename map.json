@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T19:11:45+00:00",
+  "generated_at": "2026-12-02T04:57:53+00:00",
   "islands": [
     {
       "id": "foundation",
@@ -55,10 +55,10 @@
     "unmapped": 0,
     "open_slots": 2,
     "by_maturity": {
-      "building": 18,
-      "ready": 3,
+      "building": 19,
+      "ready": 1,
       "tested": 0,
-      "improving": 1
+      "improving": 2
     },
     "by_island": {
       "foundation": 0,
@@ -69,8 +69,8 @@
       "governance": 8,
       "quarry": 0
     },
-    "with_warnings": 1,
-    "confirmed": 7
+    "with_warnings": 0,
+    "confirmed": 6
   },
   "agents": [
     {
@@ -127,7 +127,7 @@
       "source": "https://raw.githubusercontent.com/SAAF-Project/Audit-Work-Program-Agent-UC-8-/main/agent.yaml",
       "warnings": [],
       "has_mandate": true,
-      "confirmed": true
+      "confirmed": false
     },
     {
       "name": "Compliance-Audit-Agent",
@@ -257,8 +257,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/EU-AI-Act-DNB-Auditor/main/agent.yaml",
-      "source_sha": "1d2ee34209f3fbfe050f70fb7bbb1ac662587d20",
-      "read_at": "2026-12-01T19:11:45+00:00",
+      "source_sha": "9c621336e4cab77edc7e8be40af80d4c57addd42",
+      "read_at": "2026-12-02T04:57:53+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": true
@@ -267,57 +267,41 @@
       "name": "ExecGRC",
       "repo": "SAAF-Project/ExecGRC",
       "island": "reporting",
-      "maturity": "ready",
+      "maturity": "building",
       "category": "Audit Reporting",
       "language": "Python",
-      "description": "Executive GRC reporting: turns risk and control results into an executive summary.",
-      "tags": [
-        "GRC",
-        "Risk & Controls",
-        "Executive Reporting",
-        "ISO 27001"
-      ],
+      "description": "Builds traceable tactical and executive reports from structured risk and control records.",
+      "tags": [],
       "depends_on": [],
       "used_by": [],
-      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "seed",
-      "source": "manifests/SAAF-Project__ExecGRC.yaml",
-      "source_sha": "10a498552e7261dce0beebc554aaa358282facbd",
-      "read_at": "2026-12-01T19:11:45+00:00",
-      "warnings": [
-        "no mandate block"
-      ],
-      "has_mandate": false,
-      "confirmed": false,
-      "review": {
-        "verdict": "reviewed",
-        "structure": "Python package (src/execsummary_grc) + CLI / console-script",
-        "has_tests": true,
-        "has_samples": true
-      }
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/ExecGRC/main/agent.yaml",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
       "name": "Executive Summary Writer",
       "repo": "SAAF-Project/Executive-Summary-Writer",
       "island": "reporting",
-      "maturity": "ready",
+      "maturity": "improving",
       "category": "Reporting",
       "language": "Python",
-      "description": "Guides an audit manager through a structured preparation phase, then drafts the three-paragraph Executive Board summary of a finished audit report.",
+      "description": "Helps an audit manager review and sign a short Executive Board summary draft from completed findings.",
       "tags": [
         "executive-summary",
         "board-reporting",
         "IIA",
-        "langgraph"
+        "anthropic"
       ],
       "depends_on": [],
       "used_by": [],
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/Executive-Summary-Writer/main/agent.yaml",
-      "source_sha": "9776d242d85e68d1f684e4f3d581479f6768130b",
-      "read_at": "2026-12-01T19:11:45+00:00",
+      "source_sha": "b741fa0d8f363bd34b8e3cc5cf70f882be61cdea",
+      "read_at": "2026-12-02T04:57:53+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": true
@@ -511,8 +495,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/SAAF-circuit-breaker/main/agent.yaml",
-      "source_sha": "e38e57e00d4e6d59f52675835d9bacaf31be631d",
-      "read_at": "2026-12-01T19:11:45+00:00",
+      "source_sha": "a2bccff1267b09c048bf5118852981524efd3172",
+      "read_at": "2026-12-02T04:57:53+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
