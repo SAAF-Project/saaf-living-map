@@ -15,8 +15,10 @@ description: Create audit work program based on the delivered risk-control matri
 # never be published in map.json.
 # plan: audit-work-program
 # owners: [your-github-username]
-# true when the owners have confirmed island and maturity. Defaults to true for an
-# agent.yaml in the agent repo and to false for a seed manifest in manifests/.
+# An explicit boolean records the manifest's confirmation claim. The map shows
+# the manifest's source separately and does not verify owner acceptance. If this
+# field is missing or null, the default is true for a repository manifest and
+# false for a seed. Remove this example value to use the source default.
 confirmed: true
 
 # The approved mandate. Changing this requires a pull request.
