@@ -14,7 +14,7 @@ Maintainers can refresh the map by hand: `gh workflow run "Build living map" -R 
 
 *How it works.*
 1. `agent.yaml` schema: see `agent.example.yaml`. `island` and `maturity` take the portal's part ids (`foundation`, `planning`, `collection`, `reporting`, `monitoring`, `governance`, `quarry`) and stage keys (`building`, `ready`, `tested`, `improving`), as agreed on [SAAF-Project/saaf-portal#7](https://github.com/SAAF-Project/saaf-portal/pull/7); the labels come from the portal, so they can change without touching any manifest. The portal's `draft-plan` and `final-plan` stages belong to a plan, not a repo, so a manifest never uses them. Two fields are proposed and not read yet: `plan` (the plan the repo implements) and `owners` (who answers for the agent and its mandate); they sit commented out in the example. Until the build reads them, a manifest that sets them still builds: the allowlist drops them and reports only their count in the build log.
-2. `scripts/build_map.py` reads the manifests from the repos in `repos.txt` and writes `map.json`. `map.json` is public, so the `mandate` block is checked but not copied into it; each agent gets `has_mandate: true/false` instead (true only when the block is present and passes every check). Every other field goes through an allowlist (`PUBLISHED` in the script); anything else in a manifest is dropped; only the count is reported in the build log. `confirmed` uses a boolean supplied by the manifest. When the field is absent or has another type, the builder defaults to true for a repository manifest and false for a seed. A seed may also be used when a repository read fails. The map does not check who added the file. Run it locally with `python -m pip install --require-hashes -r requirements.txt && python scripts/build_map.py`. Tests: `python -m unittest discover tests`. `map.json` carries `schema_version`, currently 1, which changes only if the file's shape changes in a way readers must handle.
+2. `scripts/build_map.py` reads the manifests from the repos in `repos.txt` and writes `map.json`. `map.json` is public, so the `mandate` block is checked but not copied into it; each agent gets `has_mandate: true/false` instead (true only when the block is present and passes every check). Every other field goes through an allowlist (`PUBLISHED` in the script); anything else in a manifest is dropped; only the count is reported in the build log. `confirmed` uses a boolean supplied by the manifest. When the field is absent or has another type, the builder defaults to true for a repository manifest and false for a seed. A seed may also be used when a repository read fails. The map does not check who added the file. See the offline contributor checks below. `map.json` carries `schema_version`, currently 1, which changes only if the file's shape changes in a way readers must handle.
 3. `index.html` renders `map.json` as the island map and an overview. The page accepts deep links, `#island=<id>` and `#agent=<owner/repo>`, and the address bar follows the open agent, so any view can be shared. `.nojekyll` tells GitHub Pages to serve these files as they are, without a Jekyll build.
 
 See also: the mandate guard ([SAAF-Project/Audit-criteria PR #1](https://github.com/SAAF-Project/Audit-criteria/pull/1)) reads the same mandate block but checks different fields: output invariants and approval gates. Aligning the two sets of fields is still open.
@@ -24,6 +24,43 @@ See also: the mandate guard ([SAAF-Project/Audit-criteria PR #1](https://github.
 - Python 3.12 and `pyyaml==6.0.3` (the existing version, with official release hashes in `requirements.txt`; install with `python -m pip install --require-hashes -r requirements.txt`). The offline suite is also checked locally on Python 3.9; CI establishes the pinned Python 3.12 environment.
 - Node.js for deep-link and hostile-manifest rendering tests. CI explicitly installs Node 24 and verifies it is present so these tests cannot silently skip there.
 - Optional `GITHUB_TOKEN` environment variable. `scripts/build_map.py` sends it when fetching `agent.yaml` from the agent repos, which private repos need. Without it, only public repos and seed manifests are read. Use `--offline` to build from the seed manifests only. In CI the token comes from the `SAAF_READ_TOKEN` secret, or else the workflow's `GITHUB_TOKEN`. Never commit a token. Keep it in your environment or in a `.env` file, which is gitignored.
+
+## Offline contributor checks
+
+Use a temporary destination for a seed-only map. This command leaves the
+tracked `map.json` and the live data untouched.
+
+```sh
+python -m pip install --require-hashes -r requirements.txt
+fixture_dir="$(mktemp -d)"
+python scripts/build_map.py --offline --out "$fixture_dir/map.json"
+```
+
+To check one local manifest, run the builder's checks for required fields,
+allowed values, placeholders and the mandate. Replace `agent.example.yaml` with the manifest path you want to check.
+
+```sh
+python - agent.example.yaml <<'PYTHON'
+from pathlib import Path
+import sys
+import yaml
+from scripts.build_map import check
+
+manifest = yaml.safe_load(Path(sys.argv[1]).read_text(encoding="utf-8"))
+if not isinstance(manifest, dict):
+    raise SystemExit("Expected a mapping in the manifest")
+warnings = check(manifest)
+for warning in warnings:
+    print(warning)
+raise SystemExit(bool(warnings))
+PYTHON
+```
+
+The single-manifest command checks those fields directly. Full map generation
+also normalizes field types and checks the repository identity. Remote reads,
+scheduled publication and the accuracy of reported maturity are separate.
+
+Run the existing regression suite with `python -m unittest discover tests`.
 
 ## Limitations & human review
 
