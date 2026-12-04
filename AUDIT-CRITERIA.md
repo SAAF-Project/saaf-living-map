@@ -43,7 +43,7 @@ What it claims about each agent: its island and maturity (the portal's ids), its
 - Given a manifest that is not valid YAML, the published warning gives only the line number; no text from the manifest appears in `map.json`.
 
 **CO-2**
-- Given a missing or null `confirmed` field, the entry is `false` for a seed and `true` for a repository manifest. An explicit boolean is retained for either source. The UI shows source and confirmation separately.
+- Given a missing or null `confirmed` field, the entry is `false` for a seed and `true` for a repository manifest. An explicit boolean is retained for either source. The builder derives `confirmation_basis` from the exact source and its boolean declaration. The UI shows the value and basis separately. Older entries can lack the basis or source revision. The builder omits this basis when the repository manifest cannot also be observed publicly.
 - Given any other `confirmed` value, the source default applies and a warning is added.
 - Given a mandate that fails any check, `has_mandate` is `false`.
 - Given a manifest whose `repo` field names another repository, the entry keeps the repository it was read from, with a warning.
@@ -78,7 +78,7 @@ What it claims about each agent: its island and maturity (the portal's ids), its
 
 | A correct output MUST contain | The service must NEVER |
 |---|---|
-| ✓ Only allowlisted fields per agent, plus `warnings`, `confirmed`, `has_mandate` | ✕ Publish a mandate block, `owners`, any non-allowlisted field, or text quoted from a manifest |
+| ✓ Only allowlisted fields per agent, including derived `confirmation_basis`, `warnings`, `confirmed` and `has_mandate` | ✕ Publish a mandate block, `owners`, any non-allowlisted field, or text quoted from a manifest |
 | ✓ Record the explicit confirmation boolean or the source default. Keep the source and mandate result separate. | ✕ Present the confirmation flag as verified owner acceptance or as evidence of a valid mandate. |
 | ✓ Each entry under the repository it was read from | ✕ Let a manifest present itself as another agent |
 | ✓ A warning for every rule a manifest fails, and for every repository that could not be read | ✕ Fall back to a seed without saying so |
@@ -112,7 +112,7 @@ Fixed during the 2026 hardening round: parser error text could reach the public 
 | CO-1 #2 (mandate never published, not reported as dropped) | ☑ | `test_mandate_is_never_published_nor_reported_as_dropped` |
 | CO-1 #3 (warnings never name mandate items) | ☑ | `test_warnings_never_name_mandate_items` |
 | CO-1 #4 (YAML errors never quote the manifest) | ☑ | `test_yaml_error_does_not_quote_the_manifest` |
-| CO-2 #1 (source defaults, explicit overrides and separate display) | ☑ | `test_defaults_by_source`, `test_manifest_value_wins`, `test_uc8_seed_is_unconfirmed_with_a_clean_mandate`, `test_repo_source_and_confirmation_are_separate`, `test_seed_source_visible_with_either_confirmation` |
+| CO-2 #1 (source defaults, explicit overrides and separate display) | ☑ | `test_defaults_by_source`, `test_manifest_value_wins`, `test_repo_source_and_confirmation_are_separate`, `test_explanation_distinguishes_explicit_defaults_and_legacy_evidence`, `test_confirmation_basis_is_computed_from_source_and_never_taken_from_manifest` |
 | CO-2 #2 (non-null, non-boolean confirmed flagged) | ☑ | `test_non_boolean_is_flagged_and_defaulted` |
 | CO-2 #3 (failing mandate → has_mandate false) | ☑ | `test_failing_mandate_gives_has_mandate_false` |
 | CO-2 #4 (manifest cannot claim another repo) | ☑ | `test_manifest_cannot_claim_another_repo`, `test_matching_repo_field_gives_no_warning` |
