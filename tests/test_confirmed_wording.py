@@ -61,7 +61,18 @@ class ConfirmedWording(unittest.TestCase):
             legacy = cls.entries['repo-default'].copy()
             legacy.update(name='legacy', repo='Synthetic/legacy')
             del legacy['source_kind'], legacy['confirmed']
+            legacy.pop('confirmation_basis', None)
             data['agents'].append(legacy)
+            for name in ('legacy-no-basis', 'legacy-unbound', 'unknown-basis'):
+                row = cls.entries['repo-default'].copy()
+                row.update(name=name, repo=f'Synthetic/{name}')
+                if name == 'legacy-no-basis':
+                    row.pop('confirmation_basis', None)
+                elif name == 'legacy-unbound':
+                    row.pop('source_sha')
+                else:
+                    row['confirmation_basis'] = 'unrecognized'
+                data['agents'].append(row)
             out.write_text(json.dumps(data), encoding='utf-8')
             result = subprocess.run([shutil.which('node'), str(ROOT / 'tests' / 'render_page.js'), str(out)],
                                     cwd=ROOT, capture_output=True, text=True, check=True)
@@ -123,6 +134,22 @@ class ConfirmedWording(unittest.TestCase):
         self.assertEqual(self.field('legacy', 'Confirmed'), 'unknown: status not recorded in the map')
         self.assertNotIn('>seed manifest</span>', self.card('legacy'))
         self.assertNotIn('>unconfirmed</span>', self.card('legacy'))
+
+    def test_explanation_distinguishes_explicit_defaults_and_legacy_evidence(self):
+        expected = {
+            'repo-confirmed': 'Explicit manifest value',
+            'repo-default': 'Repository-source default',
+            'seed-default': 'Seed-source default',
+            'seed-confirmed': 'Explicit manifest value',
+            'fallback-default': 'Seed-source default',
+            'legacy-no-basis': 'Basis unavailable',
+            'legacy-unbound': 'Manifest revision unavailable',
+            'unknown-basis': 'Basis unavailable',
+        }
+        for name, label in expected.items():
+            with self.subTest(name=name):
+                self.assertEqual(self.field(name, 'Confirmation basis'), label)
+        self.assertEqual(self.confirmed_total, 4)
 
     def test_counter_counts_confirmed_not_files(self):
         self.assertEqual(self.confirmed_total, 4)
