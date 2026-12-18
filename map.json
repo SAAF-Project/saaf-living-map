@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-02T04:57:53+00:00",
+  "generated_at": "2026-12-18T17:42:10+00:00",
   "islands": [
     {
       "id": "foundation",
@@ -125,6 +125,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/Audit-Work-Program-Agent-UC-8-/main/agent.yaml",
+      "source_sha": "b8bae2df3196baa159ad10f069371e4ff3ffbda9",
+      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -201,6 +203,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/CUEC_Crosscheck/main/agent.yaml",
+      "source_sha": "51ded58d06a2dabc6ecaa44bda241f65fddaed90",
+      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": true
@@ -350,6 +354,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/GDPR-AI-Audit-Agent/main/agent.yaml",
+      "source_sha": "c5d674df10d3d52af08cdc97df8309423c7f0307",
+      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -372,6 +378,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/hallucination-detection-agent/main/agent.yaml",
+      "source_sha": "51d08a0a1ec199d5191006265373ccf371db6909",
+      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -394,6 +402,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/judging-found-controls/main/agent.yaml",
+      "source_sha": "45ad34f84a90c15f7bfb4e50b3ecb0cbf803c07a",
+      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -416,6 +426,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/llm_owasp/master/agent.yaml",
+      "source_sha": "1965defc9be71007d64f0517c13d4fcf823cdee5",
+      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -470,6 +482,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/RCM-Builder/main/agent.yaml",
+      "source_sha": "da339515f18c791d8226257bc9925253111414f7",
+      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -569,6 +583,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/Track-2-Evidence-Collection-Extraction/main/agent.yaml",
+      "source_sha": "4212559396ca3906220ca8c4176358e7c60222f5",
+      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -591,6 +607,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/Vendor_Guard/main/agent.yaml",
+      "source_sha": "5ba35379636324be0ea84bb24799e389e00ce18d",
+      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -613,6 +631,8 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/WhatsTheNews/main/agent.yaml",
+      "source_sha": "785d80d843d710d9e42cfacaaa7e3e5c68cdf477",
+      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
