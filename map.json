@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T17:42:10+00:00",
+  "generated_at": "2026-12-21T01:17:46+00:00",
   "islands": [
     {
       "id": "foundation",
@@ -50,29 +50,71 @@
     }
   ],
   "summary": {
-    "agents": 22,
-    "mapped": 22,
+    "agents": 32,
+    "mapped": 32,
     "unmapped": 0,
     "open_slots": 2,
     "by_maturity": {
-      "building": 19,
+      "building": 29,
       "ready": 1,
       "tested": 0,
       "improving": 2
     },
     "by_island": {
-      "foundation": 0,
+      "foundation": 5,
       "planning": 4,
       "collection": 6,
-      "reporting": 3,
+      "reporting": 4,
       "monitoring": 1,
-      "governance": 8,
+      "governance": 12,
       "quarry": 0
     },
     "with_warnings": 0,
     "confirmed": 6
   },
   "agents": [
+    {
+      "name": "airlock",
+      "repo": "SAAF-Project/airlock",
+      "island": "foundation",
+      "maturity": "building",
+      "description": "Offline commit-time and repository guard for secrets and risky source patterns.",
+      "tags": [],
+      "depends_on": [],
+      "used_by": [],
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/airlock/master/agent.yaml",
+      "source_sha": "d4bba271624a165a046e33d935ecc4f47b6a32cc",
+      "read_at": "2026-12-21T01:17:46+00:00",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
+    },
+    {
+      "name": "APM Writing Assistant",
+      "repo": "SAAF-Project/APM-Writer",
+      "island": "governance",
+      "maturity": "building",
+      "category": "AI governance",
+      "language": "Python",
+      "description": "Design skeleton for an auditor-led Audit Planning Memorandum writing assistant; currently only reports status and refuses to claim that an intake or draft has run.",
+      "tags": [
+        "audit-planning",
+        "design-skeleton",
+        "human-review"
+      ],
+      "depends_on": [],
+      "used_by": [],
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/APM-Writer/main/agent.yaml",
+      "source_sha": "05edb6f067f20b6ee690b19325484a57a2d2c674",
+      "read_at": "2026-12-21T01:17:46+00:00",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
+    },
     {
       "name": "Audit Criteria and Planning Orchestrators",
       "repo": "SAAF-Project/Audit-criteria",
@@ -238,6 +280,30 @@
       "confirmed": true
     },
     {
+      "name": "Data, Not Instructions",
+      "repo": "SAAF-Project/data-not-instructions",
+      "island": "foundation",
+      "maturity": "building",
+      "category": "Security tooling",
+      "language": "Python",
+      "description": "Wrap outside evidence as untrusted text and report heuristic prompt-injection warnings for human review.",
+      "tags": [
+        "prompt-injection",
+        "untrusted-data",
+        "human-review"
+      ],
+      "depends_on": [],
+      "used_by": [],
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/data-not-instructions/main/agent.yaml",
+      "source_sha": "146030ae83aa993bdbd75693b66282b8218568d9",
+      "read_at": "2026-12-21T01:17:46+00:00",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
+    },
+    {
       "name": "EU AI Act + DNB Auditor",
       "repo": "SAAF-Project/EU-AI-Act-DNB-Auditor",
       "island": "monitoring",
@@ -334,6 +400,30 @@
       "warnings": [],
       "has_mandate": true,
       "confirmed": true
+    },
+    {
+      "name": "Finding-analysis",
+      "repo": "SAAF-Project/Finding-analysis",
+      "island": "reporting",
+      "maturity": "building",
+      "category": "Audit Reporting",
+      "language": "Python",
+      "description": "Leest historische auditdocumenten en maakt een concept met relevante bevindingen, bronstatus en aandachtspunten.",
+      "tags": [
+        "audit-planning",
+        "historical-findings",
+        "human-review"
+      ],
+      "depends_on": [],
+      "used_by": [],
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/Finding-analysis/main/agent.yaml",
+      "source_sha": "1ddf0e364d58caabbc5853c254c16038004a46b2",
+      "read_at": "2026-12-21T01:17:46+00:00",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
     },
     {
       "name": "GDPR Audit Agent",
@@ -433,6 +523,30 @@
       "confirmed": false
     },
     {
+      "name": "OWASP AI Testing Agent",
+      "repo": "SAAF-Project/OWASP-AI-Testing-Agent",
+      "island": "governance",
+      "maturity": "building",
+      "category": "AI security assessment",
+      "language": "Python",
+      "description": "Prepare guide-grounded test plans and, after host authorisation and exact payload approval, assess recorded canary responses for a human-reviewed report.",
+      "tags": [
+        "owasp",
+        "evidence",
+        "human-review"
+      ],
+      "depends_on": [],
+      "used_by": [],
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/OWASP-AI-Testing-Agent/main/agent.yaml",
+      "source_sha": "75a748338871517d026f1d65dc37e00369956ca0",
+      "read_at": "2026-12-21T01:17:46+00:00",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
+    },
+    {
       "name": "OWASP Top 10 LLM Assessment",
       "repo": "SAAF-Project/OWASP-top-10-LLM-assessment",
       "island": "governance",
@@ -453,6 +567,31 @@
       "source": "https://raw.githubusercontent.com/SAAF-Project/OWASP-top-10-LLM-assessment/main/agent.yaml",
       "source_sha": "96500ef41d1e556372ee89051e67f83c4e60b759",
       "read_at": "2026-12-01T19:11:45+00:00",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
+    },
+    {
+      "name": "Python MCP Starter",
+      "repo": "SAAF-Project/python-mcp-framework",
+      "island": "foundation",
+      "maturity": "building",
+      "category": "Local MCP infrastructure",
+      "language": "Python",
+      "description": "Empty local stdio MCP server, pinned SDK reference and helpers for preparing, testing and packaging an explicitly scoped future integration.",
+      "tags": [
+        "mcp",
+        "stdio",
+        "starter",
+        "offline-tests"
+      ],
+      "depends_on": [],
+      "used_by": [],
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/python-mcp-framework/main/agent.yaml",
+      "source_sha": "f9e8fdaa2874d509784a39111b06e333e19334a0",
+      "read_at": "2026-12-21T01:17:46+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -511,6 +650,97 @@
       "source": "https://raw.githubusercontent.com/SAAF-Project/SAAF-circuit-breaker/main/agent.yaml",
       "source_sha": "a2bccff1267b09c048bf5118852981524efd3172",
       "read_at": "2026-12-02T04:57:53+00:00",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
+    },
+    {
+      "name": "SAAF Customs",
+      "repo": "SAAF-Project/saaf-customs",
+      "island": "governance",
+      "maturity": "building",
+      "category": "AI governance",
+      "language": "Python",
+      "description": "Inspect third-party skills, plugins, MCP servers and package source before installation using deterministic local rules and optional separately authorized human or host-model review.",
+      "tags": [
+        "pre-installation",
+        "static-analysis",
+        "supply-chain"
+      ],
+      "depends_on": [],
+      "used_by": [],
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/saaf-customs/main/agent.yaml",
+      "source_sha": "5fa62ca43594082e3d3a7a90eb1162db1096871e",
+      "read_at": "2026-12-21T01:17:46+00:00",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
+    },
+    {
+      "name": "SAAF Gatekeeper",
+      "repo": "SAAF-Project/saaf-gatekeeper",
+      "island": "governance",
+      "maturity": "building",
+      "category": "AI governance",
+      "language": "Bash",
+      "description": "Check selected local Git history or staged changes for Gitleaks secret patterns and inspect indexed dotenv ignore policy before an authorized commit or CI decision.",
+      "tags": [
+        "secrets",
+        "git",
+        "pre-commit",
+        "ci"
+      ],
+      "depends_on": [],
+      "used_by": [],
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/saaf-gatekeeper/main/agent.yaml",
+      "source_sha": "b32dbf24521b57dd1b4af24f56dc4837c79b0bc7",
+      "read_at": "2026-12-21T01:17:46+00:00",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
+    },
+    {
+      "name": "saaf-quarantine",
+      "repo": "SAAF-Project/saaf-quarantine",
+      "island": "foundation",
+      "maturity": "building",
+      "description": "Offline prompt-boundary checker and runtime text wrapper for outside evidence.",
+      "tags": [],
+      "depends_on": [],
+      "used_by": [],
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/saaf-quarantine/main/agent.yaml",
+      "source_sha": "b679ba5c3c7606328763fbce0903796e3ba091a8",
+      "read_at": "2026-12-21T01:17:46+00:00",
+      "warnings": [],
+      "has_mandate": true,
+      "confirmed": false
+    },
+    {
+      "name": "Standalone Readiness Checker",
+      "repo": "SAAF-Project/Stress-test---standalone-criteria",
+      "island": "foundation",
+      "maturity": "building",
+      "category": "Portability review tooling",
+      "language": "Python",
+      "description": "Inspect selected local source for provider-portability signals without executing the target, and preserve unknown or incomplete evidence in JSON and Markdown reports.",
+      "tags": [
+        "static-analysis",
+        "portability",
+        "human-review"
+      ],
+      "depends_on": [],
+      "used_by": [],
+      "status": "mapped",
+      "source_kind": "repo",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/Stress-test---standalone-criteria/main/agent.yaml",
+      "source_sha": "f15dcc54df46eb69c66ee8ee96147e49a1ebbfd5",
+      "read_at": "2026-12-21T01:17:46+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
