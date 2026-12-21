@@ -22,3 +22,13 @@ SAAF-Project/hallucination-detection-agent
 SAAF-Project/customs
 SAAF-Project/FieldworkOrchestration
 SAAF-Project/EU-AI-Act-DNB-Auditor
+SAAF-Project/airlock
+SAAF-Project/APM-Writer
+SAAF-Project/data-not-instructions
+SAAF-Project/Finding-analysis
+SAAF-Project/OWASP-AI-Testing-Agent
+SAAF-Project/python-mcp-framework
+SAAF-Project/saaf-customs
+SAAF-Project/saaf-gatekeeper
+SAAF-Project/saaf-quarantine
+SAAF-Project/Stress-test---standalone-criteria
