@@ -28,7 +28,7 @@ What it claims about each agent: its island and maturity (the portal's ids), its
 | Control objective | Framework + clause/area | Why relevant |
 |---|---|---|
 | **CO-1 — The public map carries only allowlisted fields.** Anything else a manifest declares, including the mandate and any `owners`, is checked but never published — not even inside an error message. | GDPR Art. 5(1)(c) (data minimisation) / ISO 27001 A.5.12 (classification of information) | Manifests come from private repositories; `map.json` and the build log are public. Publishing more than the allowlist would leak private mandate content or personal data. |
-| **CO-2 — Agent status is never overstated or misattributed.** A seed is unconfirmed by default; `has_mandate` is true only when the mandate passes every check; an entry always belongs to the repository it was read from; a seed shown because the repository could not be read says so. | IIA Standards (sufficiency and reliability of information) / COSO 2013 Principle 13 (relevant, quality information) | Readers use the map to decide which agents to trust and reuse. A badge that isn't earned, or a status shown under the wrong name, gives false assurance. |
+| **CO-2 — Agent status is never overstated or misattributed.** A seed defaults to unconfirmed and a repository manifest defaults to confirmed. An explicit boolean overrides either default. The confirmation flag records a manifest value or a default. `has_mandate` is true only when the mandate passes every check; an entry always belongs to the repository it was read from; a seed shown because the repository could not be read says so. | IIA Standards (sufficiency and reliability of information) / COSO 2013 Principle 13 (relevant, quality information) | Readers use the map to decide which agents to trust and reuse. A badge that isn't earned, or a status shown under the wrong name, gives false assurance. |
 | **CO-3 — A declared mandate is checked for completeness.** It must forbid `change_own_config`, list trusted inputs, give a rationale per forbidden action, name an evidence policy and a human approval step, and (from Ready onward) a maximum runtime. | EU AI Act Art. 14 (human oversight) / OWASP LLM Top 10 — LLM06 Excessive Agency | The mandate is the agent's declared boundary. A mandate without approval steps or reasons is a boundary in name only. |
 | **CO-4 — Island and maturity use only the portal's vocabulary.** Unknown ids, old labels and plan-only stages are flagged, not silently accepted. | COBIT BAI10 (configuration management) | The map and the portal must describe the same thing in the same terms; drift between them breaks the shared picture of SAAF. |
 | **CO-5 — Bad input or a broken source cannot silently degrade the map.** Invalid or hostile manifests become warnings on that agent; when too many repositories cannot be read, the build fails and keeps the last good map. | ISO 27001 A.8.28 (secure coding) / COBIT DSS01 (operations) | Any repository owner can write a manifest, and the build depends on a token and on GitHub being reachable. Failures must be visible, not absorbed. |
@@ -43,8 +43,8 @@ What it claims about each agent: its island and maturity (the portal's ids), its
 - Given a manifest that is not valid YAML, the published warning gives only the line number; no text from the manifest appears in `map.json`.
 
 **CO-2**
-- Given a seed manifest with no `confirmed` field, the entry is `confirmed: false`; given an `agent.yaml` from the agent's own repository, it is `confirmed: true`.
-- Given a non-boolean `confirmed` value, the source default applies and a warning is added.
+- Given a missing or null `confirmed` field, the entry is `false` for a seed and `true` for a repository manifest. An explicit boolean is retained for either source. The builder derives `confirmation_basis` from the exact source and its boolean declaration. The UI shows the value and basis separately. Older entries can lack the basis or source revision. The builder omits this basis when the repository manifest cannot also be observed publicly.
+- Given any other `confirmed` value, the source default applies and a warning is added.
 - Given a mandate that fails any check, `has_mandate` is `false`.
 - Given a manifest whose `repo` field names another repository, the entry keeps the repository it was read from, with a warning.
 - Given a repository whose `agent.yaml` cannot be read (an HTTP error other than 404, or a network error), its entry shows the seed with a warning saying so; a repository with no `agent.yaml` gets no such warning.
@@ -78,8 +78,8 @@ What it claims about each agent: its island and maturity (the portal's ids), its
 
 | A correct output MUST contain | The service must NEVER |
 |---|---|
-| ✓ Only allowlisted fields per agent, plus `warnings`, `confirmed`, `has_mandate` | ✕ Publish a mandate block, `owners`, any non-allowlisted field, or text quoted from a manifest |
-| ✓ `confirmed: false` for every agent drawn from a seed | ✕ Show an agent as confirmed or as having a mandate it has not earned |
+| ✓ Only allowlisted fields per agent, including derived `confirmation_basis`, `warnings`, `confirmed` and `has_mandate` | ✕ Publish a mandate block, `owners`, any non-allowlisted field, or text quoted from a manifest |
+| ✓ Record the explicit confirmation boolean or the source default. Keep the source and mandate result separate. | ✕ Present the confirmation flag as verified owner acceptance or as evidence of a valid mandate. |
 | ✓ Each entry under the repository it was read from | ✕ Let a manifest present itself as another agent |
 | ✓ A warning for every rule a manifest fails, and for every repository that could not be read | ✕ Fall back to a seed without saying so |
 | ✓ An entry for every repository in `repos.txt` (mapped, unmapped or invalid) | ✕ Let one repository's manifest stop the build for the others |
@@ -89,7 +89,7 @@ What it claims about each agent: its island and maturity (the portal's ids), its
 
 Honest limits an auditor would reasonably expect this service to address, that it currently does not, or only partly does:
 
-- **"Confirmed" is self-declared.** The map does not check who added `agent.yaml`, and a manifest's own `confirmed` value wins. Signed attestations by an independent reviewer would be the long-term answer.
+- **"Confirmed" records a manifest value or source default.** The map does not verify who supplied the manifest or whether the owner accepted the agent. Signed attestations by an independent reviewer would be the long-term answer.
 - **Input limits.** Manifest size, YAML structure and free-text fields are not yet capped, and dependencies on untracked repositories add entries to the map.
 - **Workflow hardening.** Job permissions and Action pins are included in this proposal; bot-commit review and branch protection remain separate work. Only main may run the publication job.
 - **Token scope** for reading private repositories is not documented.
@@ -112,8 +112,8 @@ Fixed during the 2026 hardening round: parser error text could reach the public 
 | CO-1 #2 (mandate never published, not reported as dropped) | ☑ | `test_mandate_is_never_published_nor_reported_as_dropped` |
 | CO-1 #3 (warnings never name mandate items) | ☑ | `test_warnings_never_name_mandate_items` |
 | CO-1 #4 (YAML errors never quote the manifest) | ☑ | `test_yaml_error_does_not_quote_the_manifest` |
-| CO-2 #1 (seed unconfirmed, repo confirmed) | ☑ | `test_defaults_by_source`, `test_uc8_seed_is_unconfirmed_with_a_clean_mandate` |
-| CO-2 #2 (non-boolean confirmed flagged) | ☑ | `test_non_boolean_is_flagged_and_defaulted` |
+| CO-2 #1 (source defaults, explicit overrides and separate display) | ☑ | `test_defaults_by_source`, `test_manifest_value_wins`, `test_repo_source_and_confirmation_are_separate`, `test_explanation_distinguishes_explicit_defaults_and_legacy_evidence`, `test_confirmation_basis_is_computed_from_source_and_never_taken_from_manifest` |
+| CO-2 #2 (non-null, non-boolean confirmed flagged) | ☑ | `test_non_boolean_is_flagged_and_defaulted` |
 | CO-2 #3 (failing mandate → has_mandate false) | ☑ | `test_failing_mandate_gives_has_mandate_false` |
 | CO-2 #4 (manifest cannot claim another repo) | ☑ | `test_manifest_cannot_claim_another_repo`, `test_matching_repo_field_gives_no_warning` |
 | CO-2 #5 (unreadable repo shown as seed, with warning) | ☑ | `test_unreadable_repo_shows_its_seed_with_a_warning`, `test_repo_without_agent_yaml_gets_no_read_warning` |

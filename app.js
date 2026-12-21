@@ -1,6 +1,11 @@
 const MCOL = ["var(--m0)","var(--m1)","var(--m2)","var(--m3)"];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let data, filter = {q:"", maturity:null, issues:false, slots:false}, selected = null, targetIsland = null;
+const CONFIRMATION_BASES = new Map([
+  ["manifest", "Explicit manifest value"],
+  ["repository_default", "Repository-source default"],
+  ["seed_default", "Seed-source default"],
+]);
 const {parseHash, formatHash} = LivingMapHash;
 
 // Islands and maturity levels are {id|key, label}; plain strings are the older map.json shape.
@@ -85,6 +90,9 @@ function showDetail(a){
     : a.source_kind === "repo" ? "agent.yaml in the agent repository" : "source not recorded in the map";
   const confirmed = a.confirmed === true ? "yes, marked confirmed in the map (not independently verified)"
     : a.confirmed === false ? "no, marked unconfirmed in the map" : "unknown: status not recorded in the map";
+  const hashRecorded = typeof a.source_sha === "string" && /^[a-f0-9]{40}$/.test(a.source_sha);
+  const confirmationBasis = hashRecorded ? (CONFIRMATION_BASES.get(a.confirmation_basis) || "Basis unavailable")
+    : "Manifest revision unavailable";
   d.innerHTML = `<button class="close" aria-label="Close">×</button>
     <h3>${esc(a.name)}</h3>
     <a href="https://github.com/${esc(a.repo)}" target="_blank" rel="noopener">${esc(a.repo)}</a>
@@ -95,7 +103,8 @@ function showDetail(a){
       <dt>Open slots</dt><dd>${esc(a.open_slots ?? 0)}</dd><dt>Tags</dt><dd>${pills(a.tags)}</dd>
       <dt>Depends on</dt><dd>${links(a.depends_on)}</dd><dt>Used by</dt><dd>${links(a.used_by)}</dd>
       <dt>Source</dt><dd>${source}</dd>
-      <dt>Confirmed</dt><dd>${confirmed}</dd></dl>
+      <dt>Confirmed</dt><dd>${confirmed}</dd>
+      <dt>Confirmation basis</dt><dd>${confirmationBasis}</dd></dl>
     <h4>Mandate</h4>
     ${a.has_mandate ? `<p>Declared; all mandate checks pass.</p>`
       : noMandate ? `<p class="empty">No mandate declared.</p>`

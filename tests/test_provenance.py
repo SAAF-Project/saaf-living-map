@@ -167,20 +167,28 @@ class WholeBuild(unittest.TestCase):
             self.assertFalse(build_map.public_manifest_matches(source, text))
 
     def test_private_repository_reads_omit_provenance(self):
-        valid = yaml.safe_dump(example() | {"repo": "SAAF-Project/example"})
-        seed = yaml.safe_dump(example() | {"description": "Public seed."})
-        for manifest in (valid, "[broken"):
+        valid = example() | {"repo": "SAAF-Project/example"}
+        valid.pop("confirmed", None)
+        implicit = yaml.safe_dump(valid)
+        explicit = yaml.safe_dump(valid | {"confirmed": True})
+        seed = yaml.safe_dump(valid | {"description": "Public seed."})
+        for manifest in (implicit, explicit, "[broken"):
             with self.subTest(manifest=manifest), tempfile.TemporaryDirectory() as d, \
                     mock.patch.dict(os.environ, {"GITHUB_TOKEN": "fixture"}), \
                     mock.patch.object(build_map, "public_manifest_matches", return_value=False):
                 remote = (manifest, "synthetic credentialed source", None)
-                private = json.loads(run_build(d, seed, T1, remote).read_text())["agents"][0]
+                private_map = json.loads(run_build(d, seed, T1, remote).read_text())
+                private = private_map["agents"][0]
                 self.assertEqual(private["source"], remote[1])
+                self.assertEqual(private["confirmed"], manifest != "[broken")
+                self.assertEqual(private_map["summary"]["confirmed"], int(manifest != "[broken"))
                 self.assertNotIn("source_sha", private)
                 self.assertNotIn("read_at", private)
+                self.assertNotIn("confirmation_basis", private)
                 public_seed = json.loads(run_build(d, seed, T2).read_text())["agents"][0]
                 self.assertEqual(public_seed["source_sha"], build_map.blob_sha(seed))
                 self.assertEqual(public_seed["read_at"], T2)
+                self.assertEqual(public_seed["confirmation_basis"], "seed_default")
 
     def test_recovery_after_a_different_seed_restarts_read_at(self):
         manifest = example() | {"repo": "SAAF-Project/example"}

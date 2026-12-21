@@ -153,7 +153,7 @@ class Allowlist(unittest.TestCase):
         self.assertEqual(build_map.PUBLISHED, [
             "name", "repo", "island", "maturity", "category", "language", "description",
             "tags", "depends_on", "used_by", "open_slots", "status", "source_kind", "source",
-            "source_sha", "read_at", "warnings", "has_mandate", "confirmed", "review"])
+            "source_sha", "read_at", "warnings", "has_mandate", "confirmed", "confirmation_basis", "review"])
 
     def test_unknown_fields_are_dropped_and_named(self):
         m = example() | {"owner_email": "x@example.org", "internal_notes": "do not publish"}
@@ -175,21 +175,41 @@ class Allowlist(unittest.TestCase):
 
 class Confirmed(unittest.TestCase):
     def test_defaults_by_source(self):
-        m = example(); m.pop("confirmed", None)
-        text = yaml.safe_dump(m)
-        self.assertTrue(build_map.entry("SAAF-Project/X", text, "agent.yaml", "repo")["confirmed"])
-        self.assertFalse(build_map.entry("SAAF-Project/X", text, "manifests/x.yaml", "seed")["confirmed"])
+        absent = example(); absent.pop("confirmed", None)
+        for manifest in (absent, absent | {"confirmed": None}):
+            with self.subTest(manifest=manifest):
+                text = yaml.safe_dump(manifest)
+                repository = build_map.entry("SAAF-Project/X", text, "agent.yaml", "repo")
+                seed = build_map.entry("SAAF-Project/X", text, "manifests/x.yaml", "seed")
+                self.assertTrue(repository["confirmed"])
+                self.assertEqual(repository["confirmation_basis"], "repository_default")
+                self.assertFalse(seed["confirmed"])
+                self.assertEqual(seed["confirmation_basis"], "seed_default")
 
     def test_manifest_value_wins(self):
         e = build_map.entry("SAAF-Project/X", yaml.safe_dump(example() | {"confirmed": False}), "agent.yaml", "repo")
         self.assertFalse(e["confirmed"])
+        self.assertEqual(e["confirmation_basis"], "manifest")
         e = build_map.entry("SAAF-Project/X", yaml.safe_dump(example() | {"confirmed": True}), "m.yaml", "seed")
         self.assertTrue(e["confirmed"])
+        self.assertEqual(e["confirmation_basis"], "manifest")
 
     def test_non_boolean_is_flagged_and_defaulted(self):
         e = build_map.entry("SAAF-Project/X", yaml.safe_dump(example() | {"confirmed": "yes please"}), "m.yaml", "seed")
         self.assertFalse(e["confirmed"])
+        self.assertEqual(e["confirmation_basis"], "seed_default")
         self.assertIn("confirmed must be true or false; source default used", e["warnings"])
+
+    def test_confirmation_basis_is_computed_from_source_and_never_taken_from_manifest(self):
+        manifest = example()
+        manifest.pop("confirmed", None)
+        manifest["confirmation_basis"] = {"untrusted": "this content must stay private"}
+        entry = build_map.entry("SAAF-Project/X", yaml.safe_dump(manifest), "agent.yaml", "repo")
+        public, _ = build_map.publish(entry)
+        self.assertEqual(public["confirmation_basis"], "repository_default")
+        self.assertNotIn("this content must stay private", json.dumps(public))
+        invalid = build_map.entry("SAAF-Project/X", "- invalid", "agent.yaml", "repo")
+        self.assertNotIn("confirmation_basis", build_map.publish(invalid)[0])
 
     def test_uc8_seed_is_unconfirmed_with_a_clean_mandate(self):
         text, src = seed("SAAF-Project/Audit-Work-Program-Agent-UC-8-")

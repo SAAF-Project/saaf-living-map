@@ -39,7 +39,7 @@ REQUIRED = ["name", "repo", "island", "maturity", "description"]
 # dropped (only their count is logged) rather than passed through.
 PUBLISHED = ["name", "repo", "island", "maturity", "category", "language", "description",
              "tags", "depends_on", "used_by", "open_slots", "status", "source_kind", "source",
-             "source_sha", "read_at", "warnings", "has_mandate", "confirmed", "review"]
+             "source_sha", "read_at", "warnings", "has_mandate", "confirmed", "confirmation_basis", "review"]
 # Published fields that must be text, and lists whose items must be text. Anything
 # else is coerced or dropped with a warning, so one manifest cannot crash the build.
 TEXT_FIELDS = ["name", "island", "maturity", "category", "language", "description"]
@@ -207,9 +207,7 @@ def check_mandate(m):
 
 
 def confirmed(m, kind):
-    """The manifest's own `confirmed` if it is a boolean, else the default for its
-    source: a seed is drafted by someone other than the owners, an agent.yaml in
-    the repo is the owners' word."""
+    """Keep the supplied boolean or use the established default for its source."""
     v = m.get("confirmed")
     if isinstance(v, bool):
         return v, None
@@ -259,6 +257,10 @@ def entry(repo, text, src, kind):
     m["warnings"] = typed + check(m)
     if claimed and claimed != repo:
         m["warnings"].append("manifest names a different repo; the repo it was read from is used")
+    if isinstance(m.get("confirmed"), bool):
+        m["confirmation_basis"] = "manifest"
+    else:
+        m["confirmation_basis"] = "repository_default" if kind == "repo" else "seed_default"
     m["confirmed"], bad = confirmed(m, kind)
     if bad:
         m["warnings"].append(bad)
@@ -366,6 +368,7 @@ def main():
         if kind == "repo" and os.environ.get("GITHUB_TOKEN") and not public_manifest_matches(src, text):
             m.pop("source_sha", None)
             m.pop("read_at", None)
+            m.pop("confirmation_basis", None)
         if m["status"] == "invalid":
             agents[repo] = m
             print(f"  x {repo}: invalid manifest")
