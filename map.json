@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-21T01:17:46+00:00",
+  "generated_at": "2026-12-28T17:45:01+00:00",
   "islands": [
     {
       "id": "foundation",
@@ -55,8 +55,8 @@
     "unmapped": 0,
     "open_slots": 2,
     "by_maturity": {
-      "building": 29,
-      "ready": 1,
+      "building": 27,
+      "ready": 3,
       "tested": 0,
       "improving": 2
     },
@@ -69,8 +69,8 @@
       "governance": 12,
       "quarry": 0
     },
-    "with_warnings": 0,
-    "confirmed": 6
+    "with_warnings": 2,
+    "confirmed": 5
   },
   "agents": [
     {
@@ -218,7 +218,7 @@
       "open_slots": 0,
       "status": "mapped",
       "source_kind": "repo",
-      "source": "https://raw.githubusercontent.com/SAAF-Project/Compliance-Report-Generator/main/agent.yaml",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/Compliance-Report-Generator/master/agent.yaml",
       "source_sha": "327f40f252001e9d41b26a85f54de20aa2d1ec59",
       "read_at": "2026-12-01T19:11:45+00:00",
       "warnings": [],
@@ -229,27 +229,35 @@
       "name": "CUEC Crosscheck",
       "repo": "SAAF-Project/CUEC_Crosscheck",
       "island": "collection",
-      "maturity": "building",
-      "category": "IT General Controls",
+      "maturity": "ready",
+      "category": "Compliance",
       "language": "Python",
-      "description": "Matches the CUECs in a vendor assurance report (ISAE 3402 / SOC 2) to an organization's own controls, for IT and internal auditors.",
+      "description": "Matches vendor ISAE 3402 / SOC 2 CUECs to the organisation's controls.",
       "tags": [
-        "cuec",
-        "soc2",
-        "isae-3402",
-        "vendor-assurance",
-        "anthropic"
+        "CUEC",
+        "ISAE 3402",
+        "SOC 2"
       ],
       "depends_on": [],
       "used_by": [],
+      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "repo",
-      "source": "https://raw.githubusercontent.com/SAAF-Project/CUEC_Crosscheck/main/agent.yaml",
-      "source_sha": "51ded58d06a2dabc6ecaa44bda241f65fddaed90",
-      "read_at": "2026-12-18T17:42:10+00:00",
-      "warnings": [],
-      "has_mandate": true,
-      "confirmed": true
+      "source_kind": "seed",
+      "source": "manifests/SAAF-Project__CUEC_Crosscheck.yaml",
+      "source_sha": "5e17f9dcadd7485f421dbff636e4c63ac53bfa9b",
+      "read_at": "2026-12-28T17:45:01+00:00",
+      "warnings": [
+        "could not read agent.yaml from the repo (HTTP 503); showing the seed instead",
+        "no mandate block"
+      ],
+      "has_mandate": false,
+      "confirmed": false,
+      "review": {
+        "verdict": "reviewed",
+        "structure": "Single-file MVP + sample inputs",
+        "has_tests": false,
+        "has_samples": true
+      }
     },
     {
       "name": "Customs",
@@ -273,8 +281,6 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/customs/main/agent.yaml",
-      "source_sha": "66c7996176c9b6638f58a68a95ab053a61140fff",
-      "read_at": "2026-12-01T19:11:45+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": true
@@ -418,7 +424,7 @@
       "used_by": [],
       "status": "mapped",
       "source_kind": "repo",
-      "source": "https://raw.githubusercontent.com/SAAF-Project/Finding-analysis/main/agent.yaml",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/Finding-analysis/master/agent.yaml",
       "source_sha": "1ddf0e364d58caabbc5853c254c16038004a46b2",
       "read_at": "2026-12-21T01:17:46+00:00",
       "warnings": [],
@@ -468,8 +474,6 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/hallucination-detection-agent/main/agent.yaml",
-      "source_sha": "51d08a0a1ec199d5191006265373ccf371db6909",
-      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -492,35 +496,43 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/judging-found-controls/main/agent.yaml",
-      "source_sha": "45ad34f84a90c15f7bfb4e50b3ecb0cbf803c07a",
-      "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
     },
     {
-      "name": "Legacy OWASP LLM Audit Prototype",
+      "name": "LLM OWASP Review",
       "repo": "SAAF-Project/llm_owasp",
       "island": "governance",
-      "maturity": "building",
-      "category": "Source review",
+      "maturity": "ready",
+      "category": "AI Security",
       "language": "Python",
-      "description": "Historical model-assisted source-review prototype pending consolidation; incomplete-input and approval boundaries remain unverified and successor tests do not validate this implementation.",
+      "description": "Reviews LLM applications against the OWASP Top 10 for LLMs.",
       "tags": [
-        "owasp",
-        "legacy-prototype",
-        "consolidation-pending"
+        "OWASP",
+        "LLM",
+        "Red-team"
       ],
       "depends_on": [],
       "used_by": [],
+      "open_slots": 0,
       "status": "mapped",
-      "source_kind": "repo",
-      "source": "https://raw.githubusercontent.com/SAAF-Project/llm_owasp/master/agent.yaml",
-      "source_sha": "1965defc9be71007d64f0517c13d4fcf823cdee5",
-      "read_at": "2026-12-18T17:42:10+00:00",
-      "warnings": [],
-      "has_mandate": true,
-      "confirmed": false
+      "source_kind": "seed",
+      "source": "manifests/SAAF-Project__llm_owasp.yaml",
+      "source_sha": "d53fa0fe60c2ea4044f229f48b6a17fd7c730e03",
+      "read_at": "2026-12-28T17:45:01+00:00",
+      "warnings": [
+        "could not read agent.yaml from the repo (HTTP 503); showing the seed instead",
+        "no mandate block"
+      ],
+      "has_mandate": false,
+      "confirmed": false,
+      "review": {
+        "verdict": "reviewed",
+        "structure": "CLI + Claude Code slash command",
+        "has_tests": false,
+        "has_samples": true
+      }
     },
     {
       "name": "OWASP AI Testing Agent",
@@ -540,8 +552,6 @@
       "status": "mapped",
       "source_kind": "repo",
       "source": "https://raw.githubusercontent.com/SAAF-Project/OWASP-AI-Testing-Agent/main/agent.yaml",
-      "source_sha": "75a748338871517d026f1d65dc37e00369956ca0",
-      "read_at": "2026-12-21T01:17:46+00:00",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -714,9 +724,7 @@
       "used_by": [],
       "status": "mapped",
       "source_kind": "repo",
-      "source": "https://raw.githubusercontent.com/SAAF-Project/saaf-quarantine/main/agent.yaml",
-      "source_sha": "b679ba5c3c7606328763fbce0903796e3ba091a8",
-      "read_at": "2026-12-21T01:17:46+00:00",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/saaf-quarantine/master/agent.yaml",
       "warnings": [],
       "has_mandate": true,
       "confirmed": false
@@ -836,7 +844,7 @@
       "used_by": [],
       "status": "mapped",
       "source_kind": "repo",
-      "source": "https://raw.githubusercontent.com/SAAF-Project/Vendor_Guard/main/agent.yaml",
+      "source": "https://raw.githubusercontent.com/SAAF-Project/Vendor_Guard/master/agent.yaml",
       "source_sha": "5ba35379636324be0ea84bb24799e389e00ce18d",
       "read_at": "2026-12-18T17:42:10+00:00",
       "warnings": [],
